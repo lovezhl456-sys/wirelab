@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-10",
+  "url": "http://127.0.0.1:8080/practice/wire-lab/dialogue.html",
+  "unitTests": 76,
+  "browserChecks": {
+    "desktop1280": true,
+    "mobile375TouchDarkAndLight": true,
+    "mobileNoHorizontalOverflow": true,
+    "reducedMotionSuppressesMovingDots": true,
+    "openingStrategyBeforeFirstMessage": true,
+    "writeReadAndFeedbackPulsesUseRecordedEvents": true,
+    "cardsOpenStrategyMemoryAndExecution": true,
+    "historicalViewShowsOnlySelectedRound": true,
+    "historicalViewKeepsReadSnapshot": true,
+    "refreshRestoresSession": true,
+    "newSessionClearsOldTurns": true
+  },
+  "localRefund": {
+    "sample": "提出退款 → 补充订单号 → 补交凭证",
+    "memoryReadByTurn": [3, 6, 10],
+    "thirdRoundStrategyRead": 6,
+    "memoryAfterThirdRound": 12,
+    "outcome": "已自动通过"
+  },
+  "delayedPlanning": {
+    "transport": "浏览器拦截 Model UI API 模拟规划延迟",
+    "executorRepliedWhilePlanning": true,
+    "executorReadMemoryVersion": 2,
+    "executorReadStrategyRevision": 1,
+    "memoryAfterPlanCommit": 3,
+    "strategyAfterPlanCommit": 2,
+    "historicalReadRemainedUnchanged": true
+  },
+  "consoleAndNetworkErrors": []
+}

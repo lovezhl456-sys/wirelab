@@ -1,0 +1,4 @@
+{
+  "A2048": {"paid":268,"refund":{"amount":180,"status":"审核中","canWithdraw":true},"lines":[{"name":"桌面收纳盒","amount":128},{"name":"文件夹套装","amount":88},{"name":"标签纸","amount":52}]},
+  "A1024": {"paid":86,"lines":[{"name":"笔记本","amount":56},{"name":"便签纸","amount":30}]}
+}

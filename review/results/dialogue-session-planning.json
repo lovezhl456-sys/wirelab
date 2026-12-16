@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-09",
+  "url": "http://127.0.0.1:8080/practice/wire-lab/dialogue.html",
+  "unitTests": 75,
+  "browserChecks": {
+    "desktop1280": true,
+    "mobile375Light": true,
+    "freshPlanBeforeInput": true,
+    "continuousStrategyUpdates": true,
+    "historicalExecutionKeepsEarlierPlan": true,
+    "refreshRestoresStrategy": true,
+    "resetIsolatesConversation": true,
+    "realModelPlanBeforeInput": true,
+    "realModelWorkflowReadsCommittedStrategy": true,
+    "realModelReplansAfterWorkflowFeedback": true,
+    "executorRepliesWhilePlannerIsPending": true,
+    "latePlanKeepsExecutionSnapshot": true,
+    "legacySessionMigratesAndCanContinue": true
+  },
+  "live": {
+    "passed": true,
+    "planned": "策略 v2 · 规划模型 · 会话开始",
+    "firstPlan": {
+      "id": "example-session-firstPlan",
+      "status": "succeeded",
+      "trigger": {
+        "reason": "会话开始",
+        "round": 0
+      },
+      "stages": [
+        "收集订单号与退款金额",
+        "核对订单与凭证",
+        "告知结果并跟踪进度"
+      ]
+    },
+    "executor": {
+      "id": "example-session-executor",
+      "status": "succeeded",
+      "memoryVersion": 3,
+      "strategyRevision": 2,
+      "action": "ask"
+    },
+    "revised": {
+      "id": "example-session-revised",
+      "status": "succeeded",
+      "trigger": {
+        "reason": "工作流反馈",
+        "round": 1
+      },
+      "focus": "收集订单号与凭证"
+    },
+    "reply": "请告诉我这笔退款的订单号。",
+    "errors": []
+  }
+}

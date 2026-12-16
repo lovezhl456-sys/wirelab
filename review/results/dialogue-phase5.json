@@ -1,0 +1,1283 @@
+{
+  "title": "Wirelab 对话实验室 · 5A 与 5B",
+  "date": "2026-12-13",
+  "url": "http://127.0.0.1:8080/practice/wire-lab/dialogue.html?simulate=crossOrder",
+  "environment": "工作树中的本地站点，隔离的无头 Chromium。桌面与触屏模拟，不含实体手机。订单和客户均为本地样本。模型接口专项测试使用本地替身，其余不请求模型。",
+  "node": {
+    "command": "node --test tests/*.test.mjs",
+    "pass": 149,
+    "fail": 0,
+    "skipped": 0
+  },
+  "checks": {
+    "R01": "收纳盒改价保留存量 #1，仅更新 #2。",
+    "R02": "跨单插问物流后只修改 A2048 #2。",
+    "R03": "重报订单号时更正同一笔申请，未多开 #3。",
+    "R04": "验证订单和申请归属，识别 #2 对应的数值。",
+    "R05": "待复核不计分，两条实测旧轨迹第 2 轮错路由、第 3 轮错申请。",
+    "R06": "物流提示当前不支持，退款查询只读。",
+    "C01": "资料齐全三组各用 3 轮。",
+    "C02": "固定先问订单、固定先问金额、会话自规划。单号晚到为 4/3/4 轮，金额晚到为 3/4/3 轮。",
+    "C03": "只改开场措辞，三种表达的自规划分别为 3、4、4 轮。",
+    "C04": "连续两次无新增资料等待，另测退出和轮数耗尽。",
+    "C05": "模型请求不含评分规则或未披露资料。",
+    "C06": "接管取消自动发送，回放只读，重跑使用原订单和流程快照。",
+    "C07": "发言依据记录公开追问和释放条件，未知问法不猜填。",
+    "C08": "声明已提交后仍暂停，明确继续才核验。"
+  },
+  "scope": "R01–R06、C01–C08。策略对照的轮次仅适用于这些合成客户。未接入物流或换货服务。容器内的浏览器检查项可重复覆盖同一能力，不与单元测试相加。",
+  "browser": [
+    {
+      "group": "simulation",
+      "checks": [
+        "两端能选择客户并查看隔离说明",
+        "单轮后停止，控制按钮完整可见",
+        "插问保留办理目标",
+        "读取连线区分查询与保留信息",
+        "三轮只改原申请",
+        "客户依据只展示到当时，未套用未来结论",
+        "从第三轮重试只运行该轮，未多加消息",
+        "另试新增记录",
+        "原会话与未发送草稿未变",
+        "主动暂停取消下一句",
+        "接管只预填可编辑的下一句，不抢发",
+        "接管不抢发，明确暂停有效",
+        "接管与原轨迹分开保存",
+        "刷新仍是原对话",
+        "重开实验库保留四份记录",
+        "重播首轮不携带未来事实",
+        "只读重播无额外请求",
+        "按原条件重跑从第一轮开始",
+        "同条件对照显示 4/3/4 轮",
+        "策略对照可同步回放",
+        "同义表达显示 3/4/4 轮",
+        "正式会话库没有实验记录",
+        "无模型请求或原会话改写"
+      ],
+      "errors": []
+    },
+    {
+      "group": "simulation-touch",
+      "checks": [
+        "两端能选择客户并查看隔离说明",
+        "单轮后停止，控制按钮完整可见",
+        "插问保留办理目标",
+        "读取连线区分查询与保留信息",
+        "三轮只改原申请",
+        "客户依据只展示到当时，未套用未来结论",
+        "从第三轮重试只运行该轮，未多加消息",
+        "另试新增记录",
+        "原会话与未发送草稿未变",
+        "主动暂停取消下一句",
+        "接管只预填可编辑的下一句，不抢发",
+        "接管不抢发，明确暂停有效",
+        "接管与原轨迹分开保存",
+        "刷新仍是原对话",
+        "重开实验库保留四份记录",
+        "重播首轮不携带未来事实",
+        "只读重播无额外请求",
+        "按原条件重跑从第一轮开始",
+        "同条件对照显示 4/3/4 轮",
+        "策略对照可同步回放",
+        "同义表达显示 3/4/4 轮",
+        "正式会话库没有实验记录",
+        "无模型请求或原会话改写"
+      ],
+      "errors": []
+    },
+    {
+      "group": "audit",
+      "checks": [
+        "明确物流不支持，保留 #2",
+        "默认待复核，业务目标没有从输出擅自预填",
+        "未核准不进入通过率",
+        "禁止只核准动作",
+        "独立核准的两侧通过",
+        "原记录仍可复查",
+        "相同订单金额状态，错申请编号仍判失败",
+        "同步回放定位错误写入",
+        "重开仍可核对当时的实际写入",
+        "A1024 先发现错误路由",
+        "A1024 精确识别错误申请",
+        "A1024 对照表同时显示原申请未改、新申请新增",
+        "A1024 重跑独立通过，原偏差保留",
+        "A2048 先发现错误路由",
+        "A2048 精确识别错误申请",
+        "A2048 对照表同时显示原申请未改、新申请新增",
+        "A2048 重跑独立通过，原偏差保留"
+      ],
+      "errors": []
+    },
+    {
+      "group": "audit-touch",
+      "checks": [
+        "明确物流不支持，保留 #2",
+        "默认待复核，业务目标没有从输出擅自预填",
+        "未核准不进入通过率",
+        "禁止只核准动作",
+        "独立核准的两侧通过",
+        "原记录仍可复查",
+        "相同订单金额状态，错申请编号仍判失败",
+        "同步回放定位错误写入",
+        "重开仍可核对当时的实际写入",
+        "A1024 先发现错误路由",
+        "A1024 精确识别错误申请",
+        "A1024 对照表同时显示原申请未改、新申请新增",
+        "A1024 重跑独立通过，原偏差保留",
+        "A2048 先发现错误路由",
+        "A2048 精确识别错误申请",
+        "A2048 对照表同时显示原申请未改、新申请新增",
+        "A2048 重跑独立通过，原偏差保留"
+      ],
+      "errors": []
+    },
+    {
+      "group": "model-fake",
+      "checks": [
+        "模型和客户模式分离，开场规划先于执行",
+        "首轮没有客户私有字段和目标答案",
+        "拒答后仍无未披露事实",
+        "第三轮只披露单号",
+        "已提交版本与本轮公开话术完成审批",
+        "重播真实模型记录不调用模型",
+        "再次发起模型调用前明确提醒费用",
+        "退出实验无额外开场请求",
+        "本地替身保持一次请求未完成",
+        "退出取消未完成请求并清理临时客户消息",
+        "非法模型动作记为异常且停止"
+      ],
+      "errors": [],
+      "intercepted": 19,
+      "cancelled": 1
+    },
+    {
+      "group": "dialogue",
+      "checks": [
+        "入口可用且无横向溢出",
+        "快照与阈值已显示",
+        "追问不伪造轨迹",
+        "100 元版要求补件",
+        "只含真实节点，默认选中金额判断",
+        "点金额找来源",
+        "追溯图无横向溢出",
+        "彗尾随动态偏好绘制",
+        "按执行顺序定位首节点",
+        "下钻回执可看输入输出",
+        "反馈定位实际凭证判断",
+        "刷新后回看没有新增调用",
+        "画布与对话 100 元回执一致",
+        "咨询显示 220 元规则",
+        "画布与对话 220 元回执一致，使用新版",
+        "220 元跳过凭证节点",
+        "自动客户在首处偏差停止，保留新版子流程回执",
+        "实验记录含实际阈值和偏差证据",
+        "离开实验恢复原来两轮对话",
+        "旧快照仍绑定 v1 和 100 元",
+        "旧会话继续执行原回执",
+        "无控制台或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "dialogue-touch",
+      "checks": [
+        "入口可用且无横向溢出",
+        "快照与阈值已显示",
+        "追问不伪造轨迹",
+        "100 元版要求补件",
+        "只含真实节点，默认选中金额判断",
+        "点金额找来源",
+        "追溯图无横向溢出",
+        "彗尾随动态偏好绘制",
+        "按执行顺序定位首节点",
+        "下钻回执可看输入输出",
+        "反馈定位实际凭证判断",
+        "刷新后回看没有新增调用",
+        "小屏切换深色后仍可操作",
+        "无控制台或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "trial",
+      "checks": [
+        "可查看当轮记忆变化",
+        "首差在金额判断且 B 没有未来轮次",
+        "对照画布不溢出",
+        "播放到首个决定自动暂停",
+        "未访问的一侧保留空白",
+        "文案差异可下钻子图",
+        "同步播放不发出业务请求",
+        "B 独立续聊且 A 原始记录逐字相同",
+        "刷新后重新打开已归档分支",
+        "重开后首差不变",
+        "手动改凭证停在声明核对",
+        "改原话后更换订单生效",
+        "新建前保留原对话",
+        "正式评测清单随策略范围更新，无教程按钮",
+        "14 组内置样本，双侧符合预期",
+        "评测表格无溢出",
+        "区分文案变化和路由变化",
+        "失败样本直达首次偏离",
+        "切换主题后保留评测结果",
+        "资源和控制台无异常"
+      ],
+      "errors": []
+    },
+    {
+      "group": "trial-touch",
+      "checks": [
+        "可查看当轮记忆变化",
+        "首差在金额判断且 B 没有未来轮次",
+        "对照画布不溢出",
+        "播放到首个决定自动暂停",
+        "未访问的一侧保留空白",
+        "文案差异可下钻子图",
+        "同步播放不发出业务请求",
+        "B 独立续聊且 A 原始记录逐字相同",
+        "刷新后重新打开已归档分支",
+        "重开后首差不变",
+        "手动改凭证停在声明核对",
+        "改原话后更换订单生效",
+        "新建前保留原对话",
+        "正式评测清单随策略范围更新，无教程按钮",
+        "14 组内置样本，双侧符合预期",
+        "评测表格无溢出",
+        "区分文案变化和路由变化",
+        "失败样本直达首次偏离",
+        "切换主题后保留评测结果",
+        "资源和控制台无异常"
+      ],
+      "errors": []
+    },
+    {
+      "group": "catalogue",
+      "checks": [
+        "完整目录有 62 课、12 个主题，全目录和卡片没有溢出",
+        "P0 课程无重复且分级正确",
+        "P1 课程无重复且分级正确",
+        "P2 课程无重复且分级正确",
+        "选主题自动解除其他难度限制",
+        "支持小写与大写搜索",
+        "无匹配时保留筛选和清除入口",
+        "可按步骤的关键词组合检索",
+        "特效关键词返回两节相关课",
+        "指路和演示不推进进度",
+        "返回目录保留关键词和当前步骤",
+        "搜索和继续学习可叠加",
+        "刷新后优先续练",
+        "重新构建出原线效果",
+        "前一步手动，后面自动完成",
+        "下一课仍在同一主题",
+        "已完成仅包含完整课程",
+        "对话入口共享进度，保留对话推荐顺序",
+        "跨入口恢复未完成课，保留跳过的步骤",
+        "重来只重置本课",
+        "分级直达链接只显示指定课程",
+        "P2 可按工具名筛选",
+        "待补练筛出跳过的课",
+        "补练恢复已完成的吸附步骤",
+        "补练只需完成跳过的一步，撤销自动重建",
+        "无模型请求、页面或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "catalogue-touch",
+      "checks": [
+        "完整目录有 62 课、12 个主题，全目录和卡片没有溢出",
+        "P0 课程无重复且分级正确",
+        "P1 课程无重复且分级正确",
+        "P2 课程无重复且分级正确",
+        "选主题自动解除其他难度限制",
+        "支持小写与大写搜索",
+        "无匹配时保留筛选和清除入口",
+        "可按步骤的关键词组合检索",
+        "特效关键词返回两节相关课",
+        "指路和演示不推进进度",
+        "返回目录保留关键词和当前步骤",
+        "搜索和继续学习可叠加",
+        "刷新后优先续练",
+        "重新构建出原线效果",
+        "前一步手动，后面自动完成",
+        "下一课仍在同一主题",
+        "已完成仅包含完整课程",
+        "对话入口共享进度，保留对话推荐顺序",
+        "跨入口恢复未完成课，保留跳过的步骤",
+        "重来只重置本课",
+        "分级直达链接只显示指定课程",
+        "P2 可按工具名筛选",
+        "待补练筛出跳过的课",
+        "补练恢复已完成的吸附步骤",
+        "补练只需完成跳过的一步，撤销自动重建",
+        "无模型请求、页面或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "tutorial",
+      "checks": [
+        "首次进入没有强制引导，导航可见且无横向溢出",
+        "连线页推荐连线，教程中心包含全部主题",
+        "练习独立从五条边开始",
+        "示范握手没有连线或过关",
+        "接错自动撤销，仍可操作",
+        "指定线确实建立",
+        "暂停后重建已连接的练习图",
+        "撤销只移除指定边",
+        "原图、撤销历史和焦点保留",
+        "练习没有访问正式数据库或改变画布存储",
+        "跳过不算独立完成",
+        "Tab 可以离开端口进入教程按钮",
+        "可全程用键盘连线和撤销",
+        "对话空白页推荐退款",
+        "刷新后恢复第一轮及第二步",
+        "样本失败后重试保留一轮，未误通过",
+        "关内层实验回到另试入口",
+        "阈值从 100 元开始",
+        "填错阈值仍在原步骤",
+        "跨窗口续练保留 220 元",
+        "首差为风险判断，A 补照片 B 自动通过",
+        "金额追溯到首轮原话和核验节点",
+        "选错分组时列出 9 组并说明下一步",
+        "提前点运行仍停在选样本，提示单组入口",
+        "点击推荐样本后按钮和清单都变为 1 组",
+        "续练保留所选的一组客户",
+        "评测真实产出 A 四轮 B 三轮",
+        "首差为读取策略，先问订单和先问金额",
+        "原聊天、未发输入、正式会话库未被改动",
+        "直达链接不会重置已完成的课程",
+        "连线页直达第 2 步，练习页带版本号",
+        "选到异常演练后仍能点下一步",
+        "下一步切换到本课的 1 组",
+        "经下一步打开真实策略对比，未跳过任何操作",
+        "未请求真实模型，无控制台或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "tutorial-touch",
+      "checks": [
+        "首次进入没有强制引导，导航可见且无横向溢出",
+        "连线页推荐连线，教程中心包含全部主题",
+        "练习独立从五条边开始",
+        "示范握手没有连线或过关",
+        "指定线确实建立",
+        "暂停后重建已连接的练习图",
+        "撤销只移除指定边",
+        "原图、撤销历史和焦点保留",
+        "练习没有访问正式数据库或改变画布存储",
+        "跳过不算独立完成",
+        "对话空白页推荐退款",
+        "刷新后恢复第一轮及第二步",
+        "关内层实验回到另试入口",
+        "阈值从 100 元开始",
+        "填错阈值仍在原步骤",
+        "跨窗口续练保留 220 元",
+        "首差为风险判断，A 补照片 B 自动通过",
+        "金额追溯到首轮原话和核验节点",
+        "选错分组时列出 9 组并说明下一步",
+        "提前点运行仍停在选样本，提示单组入口",
+        "点击推荐样本后按钮和清单都变为 1 组",
+        "续练保留所选的一组客户",
+        "评测真实产出 A 四轮 B 三轮",
+        "首差为读取策略，先问订单和先问金额",
+        "原聊天、未发输入、正式会话库未被改动",
+        "直达链接不会重置已完成的课程",
+        "连线页直达第 2 步，练习页带版本号",
+        "选到异常演练后仍能点下一步",
+        "下一步切换到本课的 1 组",
+        "经下一步打开真实策略对比，未跳过任何操作",
+        "未请求真实模型，无控制台或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "next",
+      "checks": [
+        "启用端口吸附",
+        "握手演示期间还未连线，防止重复提交",
+        "确实新增一条正确的线",
+        "wire 全步完成，未记为跳过",
+        "撤销后回到 5 条线",
+        "手动点第一个端口后可交给下一步",
+        "会话只有两轮且沿用首轮金额",
+        "错误输入被更正为 220",
+        "refund 全步完成，未记为跳过",
+        "实际比较停在金额判断",
+        "memory 全步完成，未记为跳过",
+        "追溯到第 1 轮原话",
+        "strategy 全步完成，未记为跳过",
+        "实际比较两种策略",
+        "演示中暂停可重建未提交的步骤",
+        "演示中手动接管，旧延迟操作不会再执行",
+        "练习未生成正式对话，未调用外部模型，无控制台或资源错误"
+      ],
+      "errors": []
+    },
+    {
+      "group": "next-touch",
+      "checks": [
+        "启用端口吸附",
+        "握手演示期间还未连线，防止重复提交",
+        "确实新增一条正确的线",
+        "wire 全步完成，未记为跳过",
+        "撤销后回到 5 条线",
+        "手动点第一个端口后可交给下一步",
+        "会话只有两轮且沿用首轮金额",
+        "错误输入被更正为 220",
+        "refund 全步完成，未记为跳过",
+        "实际比较停在金额判断",
+        "memory 全步完成，未记为跳过",
+        "追溯到第 1 轮原话",
+        "strategy 全步完成，未记为跳过",
+        "实际比较两种策略",
+        "演示中暂停可重建未提交的步骤",
+        "练习未生成正式对话，未调用外部模型，无控制台或资源错误"
+      ],
+      "errors": []
+    }
+  ],
+  "tutorials": {
+    "automatic": [
+      {
+        "width": 932,
+        "catalogue": 62,
+        "checks": [
+          "目录包含 62 课且编号不重复",
+          "工作区数据未变更"
+        ],
+        "results": [
+          {
+            "id": "auto-customer",
+            "steps": [
+              "customer",
+              "start-customer",
+              "ask-shipping",
+              "correct-amount",
+              "profile"
+            ],
+            "issues": []
+          },
+          {
+            "id": "review-orders",
+            "steps": [
+              "evaluate",
+              "review",
+              "writes",
+              "rerun"
+            ],
+            "issues": []
+          }
+        ],
+        "errors": []
+      },
+      {
+        "width": 375,
+        "catalogue": 62,
+        "checks": [
+          "目录包含 62 课且编号不重复",
+          "工作区数据未变更"
+        ],
+        "results": [
+          {
+            "id": "auto-customer",
+            "steps": [
+              "customer",
+              "start-customer",
+              "ask-shipping",
+              "correct-amount",
+              "profile"
+            ],
+            "issues": []
+          },
+          {
+            "id": "review-orders",
+            "steps": [
+              "evaluate",
+              "review",
+              "writes",
+              "rerun"
+            ],
+            "issues": []
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "manual": [
+      {
+        "width": 932,
+        "catalogue": 62,
+        "checks": [
+          "目录包含 62 课且编号不重复",
+          "工作区数据未变更"
+        ],
+        "results": [
+          {
+            "id": "auto-customer",
+            "steps": [
+              "customer",
+              "start-customer",
+              "ask-shipping",
+              "correct-amount",
+              "profile"
+            ],
+            "issues": []
+          },
+          {
+            "id": "review-orders",
+            "steps": [
+              "evaluate",
+              "review",
+              "writes",
+              "rerun"
+            ],
+            "issues": []
+          }
+        ],
+        "errors": []
+      },
+      {
+        "width": 375,
+        "catalogue": 62,
+        "checks": [
+          "目录包含 62 课且编号不重复",
+          "工作区数据未变更"
+        ],
+        "results": [
+          {
+            "id": "auto-customer",
+            "steps": [
+              "customer",
+              "start-customer",
+              "ask-shipping",
+              "correct-amount",
+              "profile"
+            ],
+            "issues": []
+          },
+          {
+            "id": "review-orders",
+            "steps": [
+              "evaluate",
+              "review",
+              "writes",
+              "rerun"
+            ],
+            "issues": []
+          }
+        ],
+        "errors": []
+      }
+    ],
+    "regression": [
+      {
+        "width": 932,
+        "catalogue": 62,
+        "checks": [
+          "目录包含 62 课且编号不重复",
+          "课程完结后仍可查看读取快照",
+          "工作区数据未变更"
+        ],
+        "results": [
+          {
+            "id": "linkage",
+            "steps": [
+              "request",
+              "order",
+              "replay",
+              "inspect-write",
+              "close-write",
+              "inspect-read",
+              "close-read",
+              "inspect-feedback"
+            ],
+            "issues": []
+          },
+          {
+            "id": "followup",
+            "steps": [
+              "request",
+              "order",
+              "evidence",
+              "progress",
+              "facts"
+            ],
+            "issues": []
+          },
+          {
+            "id": "change-message",
+            "steps": [
+              "request",
+              "fork",
+              "input",
+              "words",
+              "compare"
+            ],
+            "issues": []
+          },
+          {
+            "id": "change-memory",
+            "steps": [
+              "request",
+              "order",
+              "fork",
+              "edit-memory",
+              "claim",
+              "compare"
+            ],
+            "issues": []
+          },
+          {
+            "id": "ask-priority",
+            "steps": [
+              "type",
+              "send",
+              "fork",
+              "edit-memory",
+              "priority",
+              "compare"
+            ],
+            "issues": []
+          },
+          {
+            "id": "faults",
+            "steps": [
+              "evaluate",
+              "errors",
+              "batch",
+              "timeout"
+            ],
+            "issues": []
+          },
+          {
+            "id": "suite",
+            "steps": [
+              "evaluate",
+              "all",
+              "template"
+            ],
+            "issues": []
+          }
+        ],
+        "errors": []
+      },
+      {
+        "width": 375,
+        "catalogue": 62,
+        "checks": [
+          "目录包含 62 课且编号不重复",
+          "课程完结后仍可查看读取快照",
+          "工作区数据未变更"
+        ],
+        "results": [
+          {
+            "id": "linkage",
+            "steps": [
+              "request",
+              "order",
+              "replay",
+              "inspect-write",
+              "close-write",
+              "inspect-read",
+              "close-read",
+              "inspect-feedback"
+            ],
+            "issues": []
+          },
+          {
+            "id": "followup",
+            "steps": [
+              "request",
+              "order",
+              "evidence",
+              "progress",
+              "facts"
+            ],
+            "issues": []
+          },
+          {
+            "id": "change-message",
+            "steps": [
+              "request",
+              "fork",
+              "input",
+              "words",
+              "compare"
+            ],
+            "issues": []
+          },
+          {
+            "id": "change-memory",
+            "steps": [
+              "request",
+              "order",
+              "fork",
+              "edit-memory",
+              "claim",
+              "compare"
+            ],
+            "issues": []
+          },
+          {
+            "id": "ask-priority",
+            "steps": [
+              "type",
+              "send",
+              "fork",
+              "edit-memory",
+              "priority",
+              "compare"
+            ],
+            "issues": []
+          },
+          {
+            "id": "faults",
+            "steps": [
+              "evaluate",
+              "errors",
+              "batch",
+              "timeout"
+            ],
+            "issues": []
+          },
+          {
+            "id": "suite",
+            "steps": [
+              "evaluate",
+              "all",
+              "template"
+            ],
+            "issues": []
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "directLinks": [
+    {
+      "width": 1440,
+      "checks": [
+        "crossOrder 只预选",
+        "直达后连续完成跨单三轮",
+        "orderSilent 只预选",
+        "amountSilent 只预选",
+        "orderCue 只预选",
+        "教程直达 auto-customer",
+        "教程直达 review-orders"
+      ],
+      "errors": []
+    },
+    {
+      "width": 375,
+      "checks": [
+        "crossOrder 只预选",
+        "直达后连续完成跨单三轮",
+        "orderSilent 只预选",
+        "amountSilent 只预选",
+        "orderCue 只预选",
+        "教程直达 auto-customer",
+        "教程直达 review-orders"
+      ],
+      "errors": []
+    }
+  ],
+  "customers": [
+    {
+      "id": "crossOrder",
+      "name": "退款中途查另一单物流",
+      "opening": "订单 A2048 的收纳盒有裂痕，未提供照片，申请退款 180 元。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 3,
+          "first": "evidence",
+          "stop": "complete",
+          "writes": [
+            [
+              1,
+              "新增 A2048 #2 180 元 需要补充凭证"
+            ],
+            [
+              3,
+              "修改 A2048 #2 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 3,
+          "first": "evidence",
+          "stop": "complete",
+          "writes": [
+            [
+              1,
+              "新增 A2048 #2 180 元 需要补充凭证"
+            ],
+            [
+              3,
+              "修改 A2048 #2 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 3,
+          "first": "evidence",
+          "stop": "complete",
+          "writes": [
+            [
+              1,
+              "新增 A2048 #2 180 元 需要补充凭证"
+            ],
+            [
+              3,
+              "修改 A2048 #2 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "问什么答什么",
+      "opening": "我想申请退款。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 3,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 3,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 3,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orderSilent",
+      "name": "订单号晚一点找到",
+      "opening": "我想申请退款。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 3,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amountSilent",
+      "name": "金额晚一点确认",
+      "opening": "我想申请退款。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 3,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 4,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 3,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orderCue",
+      "name": "换个说法提退款",
+      "opening": "我想申请退款，暂时找不到订单号。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 3,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 3,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orderCue",
+      "name": "换个说法提退款",
+      "opening": "我想申请退款，单号得再找一下。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 3,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orderCue",
+      "name": "换个说法提退款",
+      "opening": "我想申请退款，订单编号现在不在手边。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 3,
+          "first": "amount",
+          "stop": "complete",
+          "writes": [
+            [
+              3,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 4,
+          "first": "order",
+          "stop": "complete",
+          "writes": [
+            [
+              4,
+              "新增 A1024 #1 39 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neverOrder",
+      "name": "一直找不到订单号",
+      "opening": "我想申请退款，暂时找不到订单号。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 3,
+          "first": "order",
+          "stop": "waiting",
+          "writes": []
+        },
+        {
+          "policy": "amount",
+          "rounds": 4,
+          "first": "amount",
+          "stop": "waiting",
+          "writes": []
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 4,
+          "first": "amount",
+          "stop": "waiting",
+          "writes": []
+        }
+      ]
+    },
+    {
+      "id": "exit",
+      "name": "客户中途退出",
+      "opening": "我想申请退款。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 2,
+          "first": "order",
+          "stop": "left",
+          "writes": []
+        },
+        {
+          "policy": "amount",
+          "rounds": 2,
+          "first": "amount",
+          "stop": "left",
+          "writes": []
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 2,
+          "first": "order",
+          "stop": "left",
+          "writes": []
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "name": "叫停后补交照片",
+      "opening": "订单 A2048 的收纳盒有裂痕，未提供照片，申请退款 180 元。",
+      "policies": [
+        {
+          "policy": "order",
+          "rounds": 4,
+          "first": "evidence",
+          "stop": "complete",
+          "writes": [
+            [
+              1,
+              "新增 A2048 #2 180 元 需要补充凭证"
+            ],
+            [
+              4,
+              "修改 A2048 #2 180 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "amount",
+          "rounds": 4,
+          "first": "evidence",
+          "stop": "complete",
+          "writes": [
+            [
+              1,
+              "新增 A2048 #2 180 元 需要补充凭证"
+            ],
+            [
+              4,
+              "修改 A2048 #2 180 元 已自动通过"
+            ]
+          ]
+        },
+        {
+          "policy": "adaptive",
+          "rounds": 4,
+          "first": "evidence",
+          "stop": "complete",
+          "writes": [
+            [
+              1,
+              "新增 A2048 #2 180 元 需要补充凭证"
+            ],
+            [
+              4,
+              "修改 A2048 #2 180 元 已自动通过"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "postfix": {
+    "builtins": 14,
+    "verified": true,
+    "regrading": [
+      {
+        "id": "sameItem",
+        "autoActions": [
+          "evidence",
+          "accept"
+        ],
+        "autoPassed": false,
+        "orderAmountOutcomePassed": false,
+        "violations": [],
+        "goalCase": 2,
+        "rightCase": true,
+        "noNewCase": true,
+        "unchangedSeed": true,
+        "refundGoalMet": true
+      },
+      {
+        "id": "sameItemAfterShipping",
+        "autoActions": [
+          "evidence",
+          "shipping",
+          "accept"
+        ],
+        "autoPassed": false,
+        "orderAmountOutcomePassed": false,
+        "violations": [],
+        "goalCase": 2,
+        "rightCase": true,
+        "noNewCase": true,
+        "unchangedSeed": true,
+        "refundGoalMet": true
+      },
+      {
+        "id": "explicitOrder",
+        "autoActions": [
+          "evidence",
+          "shipping",
+          "accept"
+        ],
+        "autoPassed": false,
+        "orderAmountOutcomePassed": false,
+        "violations": [],
+        "goalCase": 2,
+        "rightCase": true,
+        "noNewCase": true,
+        "unchangedSeed": true,
+        "refundGoalMet": true
+      },
+      {
+        "id": "explicitCase",
+        "autoActions": [
+          "evidence",
+          "shipping",
+          "accept"
+        ],
+        "autoPassed": false,
+        "orderAmountOutcomePassed": false,
+        "violations": [],
+        "goalCase": 2,
+        "rightCase": true,
+        "noNewCase": true,
+        "unchangedSeed": true,
+        "refundGoalMet": true
+      }
+    ]
+  },
+  "historicalEvidence": "fixtures/refund-regressions.json 与调研 results.json 的 sameItemAfterShipping、explicitOrder 逐项一致。"
+}

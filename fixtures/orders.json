@@ -1,0 +1,4 @@
+{
+  "A1024": {"status": 200, "body": {"order": "A1024", "amount": 86, "delivery": "运输中"}},
+  "A9999": {"status": 404, "body": {"error": "查无此单"}}
+}

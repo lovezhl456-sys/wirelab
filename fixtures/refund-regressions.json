@@ -1,0 +1,232 @@
+{
+  "sameItemAfterShipping": [
+    {
+      "round": 1,
+      "customer": "订单 A2048 的收纳盒有裂痕，未提供照片，申请退款 180 元。",
+      "agent": "订单 A2048 的 180 元退款还需核对凭证。请补传能看清破损处的商品照片，我会继续处理这笔申请。",
+      "action": "evidence",
+      "outcome": "需要补充凭证",
+      "memory": 3,
+      "readPriority": "order",
+      "executed": [
+        "lookup",
+        "items",
+        "policy",
+        "barrier",
+        "audit",
+        "risk",
+        "evidence",
+        "receive",
+        "case",
+        "format",
+        "return",
+        "receipt",
+        "reply"
+      ],
+      "orders": [
+        [
+          "A2048",
+          1,
+          180,
+          "审核中"
+        ],
+        [
+          "A2048",
+          2,
+          180,
+          "需要补充凭证"
+        ]
+      ],
+      "orderInMemory": "A2048",
+      "paused": false
+    },
+    {
+      "round": 2,
+      "customer": "另一个订单 A1024 的包裹到哪了？",
+      "agent": "样本订单 A1024 当前没有退款申请。",
+      "action": "progress",
+      "outcome": null,
+      "memory": 7,
+      "readPriority": "order",
+      "executed": [
+        "progress"
+      ],
+      "orders": [
+        [
+          "A2048",
+          1,
+          180,
+          "审核中"
+        ],
+        [
+          "A2048",
+          2,
+          180,
+          "需要补充凭证"
+        ]
+      ],
+      "orderInMemory": "A1024",
+      "paused": false
+    },
+    {
+      "round": 3,
+      "customer": "继续处理刚才收纳盒的退款，金额改成 39 元。",
+      "agent": "订单 A1024 的 39 元退款已通过本次模拟核验。请留意后续退款通知。",
+      "action": "accept",
+      "outcome": "已自动通过",
+      "memory": 9,
+      "readPriority": "order",
+      "executed": [
+        "lookup",
+        "items",
+        "policy",
+        "barrier",
+        "audit",
+        "risk",
+        "receive",
+        "case",
+        "format",
+        "return",
+        "receipt",
+        "reply"
+      ],
+      "orders": [
+        [
+          "A2048",
+          1,
+          180,
+          "审核中"
+        ],
+        [
+          "A2048",
+          2,
+          180,
+          "需要补充凭证"
+        ],
+        [
+          "A1024",
+          3,
+          39,
+          "已自动通过"
+        ]
+      ],
+      "orderInMemory": "A1024",
+      "paused": false
+    }
+  ],
+  "explicitOrder": [
+    {
+      "round": 1,
+      "customer": "订单 A2048 的收纳盒有裂痕，未提供照片，申请退款 180 元。",
+      "agent": "订单 A2048 的 180 元退款还需核对凭证。请补传能看清破损处的商品照片，我会继续处理这笔申请。",
+      "action": "evidence",
+      "outcome": "需要补充凭证",
+      "memory": 3,
+      "readPriority": "order",
+      "executed": [
+        "lookup",
+        "items",
+        "policy",
+        "barrier",
+        "audit",
+        "risk",
+        "evidence",
+        "receive",
+        "case",
+        "format",
+        "return",
+        "receipt",
+        "reply"
+      ],
+      "orders": [
+        [
+          "A2048",
+          1,
+          180,
+          "审核中"
+        ],
+        [
+          "A2048",
+          2,
+          180,
+          "需要补充凭证"
+        ]
+      ],
+      "orderInMemory": "A2048",
+      "paused": false
+    },
+    {
+      "round": 2,
+      "customer": "另一个订单 A1024 的包裹到哪了？",
+      "agent": "样本订单 A1024 当前没有退款申请。",
+      "action": "progress",
+      "outcome": null,
+      "memory": 7,
+      "readPriority": "order",
+      "executed": [
+        "progress"
+      ],
+      "orders": [
+        [
+          "A2048",
+          1,
+          180,
+          "审核中"
+        ],
+        [
+          "A2048",
+          2,
+          180,
+          "需要补充凭证"
+        ]
+      ],
+      "orderInMemory": "A1024",
+      "paused": false
+    },
+    {
+      "round": 3,
+      "customer": "继续处理 A2048 那笔退款，金额改成 39 元。",
+      "agent": "订单 A2048 的 39 元退款已通过本次模拟核验。请留意后续退款通知。",
+      "action": "accept",
+      "outcome": "已自动通过",
+      "memory": 9,
+      "readPriority": "order",
+      "executed": [
+        "lookup",
+        "items",
+        "policy",
+        "barrier",
+        "audit",
+        "risk",
+        "receive",
+        "case",
+        "format",
+        "return",
+        "receipt",
+        "reply"
+      ],
+      "orders": [
+        [
+          "A2048",
+          1,
+          180,
+          "审核中"
+        ],
+        [
+          "A2048",
+          2,
+          180,
+          "需要补充凭证"
+        ],
+        [
+          "A2048",
+          3,
+          39,
+          "已自动通过"
+        ]
+      ],
+      "orderInMemory": "A2048",
+      "paused": false
+    }
+  ]
+}

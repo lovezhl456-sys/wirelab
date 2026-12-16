@@ -1,0 +1,612 @@
+{
+  "reference": [
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        860
+      ],
+      "initialScripts": {
+        "requests": 37,
+        "bodyBytes": 321810
+      },
+      "oneRun": {
+        "clones": 72,
+        "checkpoints": 36
+      },
+      "coveredParticlePaints": 30,
+      "replay": {
+        "p50": 1.0999999940395355,
+        "p95": 1.800000011920929,
+        "sum": 132.60000002384186,
+        "n": 112,
+        "added": 3472,
+        "steps": 16
+      },
+      "analytics": {
+        "matrix": {
+          "p50": 25.900000005960464,
+          "p95": 28.799999982118607,
+          "sum": 128.5,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "timeline": {
+          "p50": 24.400000005960464,
+          "p95": 34.60000002384186,
+          "sum": 132,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sankey": {
+          "p50": 25.099999994039536,
+          "p95": 32.900000005960464,
+          "sum": 135.2000000178814,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drag": {
+        "p50": 11.199999988079071,
+        "p95": 15.5,
+        "sum": 423.80000001192093,
+        "n": 36,
+        "nodes": 64,
+        "edges": 84
+      },
+      "visibleParticlePaints": 30,
+      "pannedAwayParticlePaints": 30,
+      "sparseMatrix": {
+        "rows": 120,
+        "cells": 14400,
+        "ms": 92
+      }
+    },
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        860
+      ],
+      "initialScripts": {
+        "requests": 37,
+        "bodyBytes": 321810
+      },
+      "oneRun": {
+        "clones": 72,
+        "checkpoints": 36
+      },
+      "coveredParticlePaints": 30,
+      "replay": {
+        "p50": 1.2999999821186066,
+        "p95": 2.2000000178813934,
+        "sum": 152.2999999821186,
+        "n": 112,
+        "added": 3472,
+        "steps": 16
+      },
+      "analytics": {
+        "matrix": {
+          "p50": 24.5,
+          "p95": 28.30000001192093,
+          "sum": 125.5,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "timeline": {
+          "p50": 24.400000005960464,
+          "p95": 34.5,
+          "sum": 131.30000001192093,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sankey": {
+          "p50": 25,
+          "p95": 32.099999994039536,
+          "sum": 134.19999998807907,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drag": {
+        "p50": 11.299999982118607,
+        "p95": 15.900000005960464,
+        "sum": 427,
+        "n": 36,
+        "nodes": 64,
+        "edges": 84
+      },
+      "visibleParticlePaints": 30,
+      "pannedAwayParticlePaints": 30,
+      "sparseMatrix": {
+        "rows": 120,
+        "cells": 14400,
+        "ms": 91.40000000596046
+      }
+    },
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        860
+      ],
+      "initialScripts": {
+        "requests": 37,
+        "bodyBytes": 321810
+      },
+      "oneRun": {
+        "clones": 72,
+        "checkpoints": 36
+      },
+      "coveredParticlePaints": 30,
+      "replay": {
+        "p50": 1.2000000178813934,
+        "p95": 2.300000011920929,
+        "sum": 152.90000000596046,
+        "n": 112,
+        "added": 3472,
+        "steps": 16
+      },
+      "analytics": {
+        "matrix": {
+          "p50": 25,
+          "p95": 26.19999998807907,
+          "sum": 124.89999997615814,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "timeline": {
+          "p50": 26.400000005960464,
+          "p95": 30.200000017881393,
+          "sum": 133.50000002980232,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sankey": {
+          "p50": 28.5,
+          "p95": 34.20000001788139,
+          "sum": 147.30000001192093,
+          "n": 5,
+          "reads": [
+            120,
+            120,
+            120,
+            120,
+            120
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drag": {
+        "p50": 11.200000017881393,
+        "p95": 15.800000011920929,
+        "sum": 429,
+        "n": 36,
+        "nodes": 64,
+        "edges": 84
+      },
+      "visibleParticlePaints": 30,
+      "pannedAwayParticlePaints": 30,
+      "sparseMatrix": {
+        "rows": 120,
+        "cells": 14400,
+        "ms": 94.80000001192093
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        860
+      ],
+      "initialScripts": {
+        "requests": 34,
+        "bodyBytes": 297356
+      },
+      "oneRun": {
+        "clones": 3,
+        "checkpoints": 3
+      },
+      "coveredParticlePaints": 0,
+      "replay": {
+        "p50": 0.7999999821186066,
+        "p95": 2,
+        "sum": 99.7000000178814,
+        "n": 112,
+        "added": 168,
+        "steps": 16
+      },
+      "analytics": {
+        "matrix": {
+          "p50": 8.599999994039536,
+          "p95": 14.300000011920929,
+          "sum": 46.50000002980232,
+          "n": 5,
+          "reads": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "timeline": {
+          "p50": 9.899999976158142,
+          "p95": 12,
+          "sum": 48.79999998211861,
+          "n": 5,
+          "reads": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sankey": {
+          "p50": 8.900000005960464,
+          "p95": 9.599999994039536,
+          "sum": 43.799999952316284,
+          "n": 5,
+          "reads": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drag": {
+        "p50": 0.4000000059604645,
+        "p95": 1.800000011920929,
+        "sum": 21,
+        "n": 36,
+        "nodes": 64,
+        "edges": 84
+      },
+      "visibleParticlePaints": 30,
+      "pannedAwayParticlePaints": 0,
+      "sparseMatrix": {
+        "rows": 12,
+        "cells": 72,
+        "ms": 8.699999988079071
+      }
+    },
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        860
+      ],
+      "initialScripts": {
+        "requests": 34,
+        "bodyBytes": 297356
+      },
+      "oneRun": {
+        "clones": 3,
+        "checkpoints": 3
+      },
+      "coveredParticlePaints": 0,
+      "replay": {
+        "p50": 0.800000011920929,
+        "p95": 1.800000011920929,
+        "sum": 106.89999997615814,
+        "n": 112,
+        "added": 168,
+        "steps": 16
+      },
+      "analytics": {
+        "matrix": {
+          "p50": 8.699999988079071,
+          "p95": 14.400000005960464,
+          "sum": 46.39999997615814,
+          "n": 5,
+          "reads": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "timeline": {
+          "p50": 9.099999994039536,
+          "p95": 10.5,
+          "sum": 46.70000001788139,
+          "n": 5,
+          "reads": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sankey": {
+          "p50": 7.199999988079071,
+          "p95": 10.099999994039536,
+          "sum": 39.19999998807907,
+          "n": 5,
+          "reads": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drag": {
+        "p50": 0.4000000059604645,
+        "p95": 1.5,
+        "sum": 20.799999982118607,
+        "n": 36,
+        "nodes": 64,
+        "edges": 84
+      },
+      "visibleParticlePaints": 30,
+      "pannedAwayParticlePaints": 0,
+      "sparseMatrix": {
+        "rows": 12,
+        "cells": 72,
+        "ms": 8.900000005960464
+      }
+    },
+    {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        860
+      ],
+      "initialScripts": {
+        "requests": 34,
+        "bodyBytes": 297356
+      },
+      "oneRun": {
+        "clones": 3,
+        "checkpoints": 3
+      },
+      "coveredParticlePaints": 0,
+      "replay": {
+        "p50": 0.7000000178813934,
+        "p95": 2,
+        "sum": 100.7000000178814,
+        "n": 112,
+        "added": 168,
+        "steps": 16
+      },
+      "analytics": {
+        "matrix": {
+          "p50": 8.5,
+          "p95": 14.599999994039536,
+          "sum": 47.29999998211861,
+          "n": 5,
+          "reads": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "timeline": {
+          "p50": 9.5,
+          "p95": 11.600000023841858,
+          "sum": 48,
+          "n": 5,
+          "reads": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "sankey": {
+          "p50": 8.100000023841858,
+          "p95": 9.5,
+          "sum": 40.20000001788139,
+          "n": 5,
+          "reads": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "all": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drag": {
+        "p50": 0.4000000059604645,
+        "p95": 1.600000023841858,
+        "sum": 20.599999994039536,
+        "n": 36,
+        "nodes": 64,
+        "edges": 84
+      },
+      "visibleParticlePaints": 30,
+      "pannedAwayParticlePaints": 0,
+      "sparseMatrix": {
+        "rows": 12,
+        "cells": 72,
+        "ms": 9.100000023841858
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+Local third-party components used by Wirelab (2026-12-06)
+
+AEmotionStudio/ComfyUI-EnhancedLinksandNodes, GPL-3.0-or-later.
+https://github.com/AEmotionStudio/ComfyUI-EnhancedLinksandNodes/blob/3b61fb70f12b1db7b284834a79e14b4511ed80ea/src/links/physics.ts
+aemotion-physics.ts is the upstream source. aemotion-physics.js strips TypeScript types and redirects the settings and ticker imports to the local physics-host.js. The solver, profiles and timestep are upstream. AEMOTION-LICENSE.txt contains the license.
+
+Rete, Vitaliy Stoliarov and contributors, MIT.
+https://registry.npmjs.org/rete/-/rete-2.0.5.tgz
+rete-2.0.5.min.js is the UMD bundle from the 2.0.5 npm package, verified against its SHA-512 integrity metadata. The upstream comment in that distribution reads 2.0.4. RETE-LICENSE.txt contains the license.
+
+xyflow/xyflow, webkid GmbH and contributors, MIT.
+https://github.com/xyflow/xyflow/blob/6ec942fc6501f81009c278cc995764bef3e8d03b235e8d03b/packages/system/src/utils/edges/bezier-edge.ts
+xy-bezier.js strips TypeScript types and supplies the four Position string values locally. XYFLOW-LICENSE.txt contains the license.
+
+The other project entries link to their own implementations and identify behaviors recreated in the local editor.
+
+Comet Trails, Merkaba Beads and Stardust in link-effects.js use the original trail, cometTrails, merkabaBeads and stardust routines; palette, glow, noise and clock are local adapters. gloves.js extracts the upstream glove, clasp and shine geometry; candidate selection, hit testing, animation timing and canvas scaling are local. Both adapted modules retain GPL-3.0-or-later, see AEMOTION-LICENSE.txt.
+https://github.com/AEmotionStudio/ComfyUI-EnhancedLinksandNodes/blob/3b61fb70f12b1db7b284834a79e14b4511ed80ea/src/links/animations.ts
+https://github.com/AEmotionStudio/ComfyUI-EnhancedLinksandNodes/blob/3b61fb70f12b1db7b284834a79e14b4511ed80ea/src/fx/assist.ts
+
+Driver.js 1.14.0, MIT. Retained from the earlier tutorial prototype, no longer loaded by either page.
+https://registry.npmjs.org/driver.js/-/driver.js-1.14.0.tgz
+driver-1.14.0.js and driver-1.14.0.css are the published dist/driver.js.mjs and dist/driver.css, verified against npm SHA-512 metadata. See DRIVER-LICENSE.txt.

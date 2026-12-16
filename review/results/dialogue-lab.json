@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09",
+  "url": "http://127.0.0.1:8080/practice/wire-lab/dialogue.html",
+  "environment": "隔离 Chromium，桌面 1280×900，375×812 合成触屏，测试订单均为内置样本。",
+  "unitTests": 73,
+  "checks": {
+    "entryThroughWirelab": true,
+    "retainedMultiTurnSources": true,
+    "historyRoundReview": true,
+    "refreshAndProgress": true,
+    "phoneLayout": true,
+    "phoneMemoryTab": true,
+    "phoneThemeSwitch": true,
+    "sessionReset": true,
+    "realPlannerAndExecutor": true,
+    "actualExecutorReceipt": true
+  },
+  "liveRuns": {
+    "planner": "example-planner",
+    "executor": "example-executor",
+    "model": "deepseek/deepseek-flash",
+    "readVersion": 4,
+    "action": "confirm"
+  }
+}
