@@ -1,0 +1,519 @@
+#particle-layer,
+#arc-layer,
+#hand-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#particle-layer,
+#arc-layer {
+  width: 100%;
+  height: 100%;
+}
+#hand-layer {
+  width: 256px;
+  height: 256px;
+  z-index: 8;
+}
+.edit-tools {
+  position: absolute;
+  left: 12px;
+  top: 9px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+  padding: 4px;
+  background: var(--tool);
+  border: 1px solid var(--node-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+  touch-action: pan-x;
+}
+.edit-tools strong {
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.edit-tools button {
+  flex: none;
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 4px 7px;
+  background: var(--surface);
+}
+.edit-tools .danger {
+  color: var(--cut);
+}
+.edge.chosen .body {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.edge.rewiring {
+  opacity: 0.28;
+}
+.edit-knob {
+  pointer-events: all;
+  cursor: grab;
+}
+.edit-knob .halo {
+  fill: transparent;
+}
+.edit-knob .dot {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: var(--bar);
+}
+.edit-knob.active .dot {
+  fill: var(--accent);
+}
+.fx-panel {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.fx-sign {
+  color: var(--accent);
+}
+.hand-toggle,
+.node-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hand-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.fx-help {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 4px;
+}
+.node-choice {
+  margin-top: 10px;
+}
+.node-choice select {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 5px;
+}
+.tool-dock,
+.zoom-dock {
+  z-index: 9;
+}
+@media (max-width: 700px) {
+  .edit-tools {
+    left: 6px;
+    top: 3px;
+    max-width: calc(100% - 12px);
+    gap: 3px;
+  }
+  .edit-tools button {
+    padding: 4px 5px;
+  }
+  .edit-tools strong {
+    display: none;
+  }
+  .fx-panel {
+    padding-top: 11px;
+  }
+}
+#drop-menu {
+  position: absolute;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--node-border);
+  background: var(--tool);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 7px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+}
+#drop-menu label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#drop-menu select {
+  background: var(--bar);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+#drop-create {
+  background: var(--active);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+.selection-box {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 5 3;
+}
+.canvas[data-tool='multi'] {
+  cursor: crosshair;
+}
+.node-content {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  cursor: inherit;
+}
+#fx-styles button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+#arc-options {
+  margin: 6px 0 12px;
+}
+
+#handle-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.arc-heading {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#arc-options .field {
+  margin: 7px 0;
+}
+.arc-tuning {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* 玩法入口与编辑工具共用一张画布。 */
+.play-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 6px 11px;
+  background: var(--active);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 43%, var(--line));
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.play-launch svg {
+  width: 15px;
+  height: 15px;
+}
+.play-launch.in-play {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.boardbar .flow-button {
+  margin-left: 0;
+  white-space: nowrap;
+}
+.play-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--game-tone) 6%, var(--bar));
+  color: var(--muted);
+  font-size: 12px;
+}
+.play-strip strong {
+  color: var(--game-tone);
+}
+.play-strip button,
+.layout-actions button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+#leave-play {
+  margin-left: auto;
+}
+.canvas[data-tool='play'] .board-hint,
+.canvas[data-tool='play'] .wire-plus {
+  display: none;
+}
+.canvas[data-tool='play'],
+.canvas[data-tool='play'] .node,
+.canvas[data-tool='play'] .hit,
+.canvas[data-tool='play'] .port {
+  cursor: crosshair;
+}
+.canvas[data-game='sling'] .node {
+  cursor: grab;
+}
+.canvas[data-game='notes'] .node,
+.canvas[data-game='relay'] .node {
+  cursor: pointer;
+}
+#play-dialog {
+  width: min(622px, calc(100% - 24px));
+}
+.play-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 16px;
+}
+.play-cards button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--game-tone) 7%, var(--surface)),
+    var(--surface) 62%
+  );
+}
+.play-cards button:hover,
+.play-cards button[aria-pressed='true'] {
+  border-color: var(--game-tone);
+}
+.play-cards svg {
+  width: 51px;
+  height: 43px;
+  color: var(--game-tone);
+  overflow: visible;
+}
+.play-cards svg path {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  fill: none;
+}
+.play-cards svg circle {
+  fill: currentColor;
+  stroke: var(--side);
+  stroke-width: 0.8;
+}
+.play-cards strong,
+.play-cards small {
+  display: block;
+}
+.play-cards strong {
+  font-size: 14px;
+}
+.play-cards small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 2px;
+}
+.layout-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 16px;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line);
+}
+.layout-actions h3 {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+}
+.layout-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.layout-actions button i {
+  color: var(--muted);
+}
+.layout-actions small {
+  font-size: 11px;
+  color: var(--dim);
+}
+#play-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 7;
+  overflow: hidden;
+}
+.node.play-lit {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--tone) 32%, transparent),
+    0 0 27px color-mix(in srgb, var(--tone) 40%, transparent);
+  background: color-mix(in srgb, var(--tone) 18%, var(--node));
+}
+.node.play-lit .node-icon {
+  background: var(--tone);
+  color: var(--node);
+}
+#play-world {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.game-line,
+.ink-line,
+.ink-halo,
+.ink-glints,
+.signal-tail,
+.bolt-tail {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.game-core,
+.game-target {
+  fill: var(--bar);
+  stroke: currentColor;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.signal-tail,
+.bolt-tail {
+  stroke-width: 5;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.game-aim .elastic {
+  stroke-width: 4;
+}
+.well-halo {
+  fill: color-mix(in srgb, currentColor 13%, transparent);
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 3 8;
+}
+.radar-shell {
+  fill: color-mix(in srgb, currentColor 7%, transparent);
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.game-radar .game-line {
+  opacity: 0.58;
+}
+.ink-halo {
+  stroke-width: 11;
+  opacity: 0.37;
+  filter: blur(4px);
+}
+.ink-line {
+  stroke-width: 3.5;
+}
+.ink-glints {
+  stroke-width: 4;
+  stroke: var(--ink);
+}
+.game-label {
+  fill: currentColor;
+  stroke: var(--bar);
+  stroke-width: 3;
+  paint-order: stroke;
+  text-anchor: middle;
+  font:
+    bold 17px ui-monospace,
+    monospace;
+}
+@media (max-width: 700px) {
+  .play-launch {
+    padding: 5px 7px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .boardbar {
+    gap: 6px;
+  }
+  .play-strip {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 3px 8px;
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+  #play-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #play-instruction {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #leave-play {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  #play-sound {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@media (max-width: 490px) {
+  .play-cards {
+    padding: 10px;
+    gap: 6px;
+  }
+  .play-cards button {
+    display: block;
+    padding: 8px 10px;
+  }
+  .play-cards svg {
+    width: 44px;
+    height: 30px;
+    margin-bottom: 3px;
+  }
+  .layout-actions {
+    gap: 5px;
+    margin: 0 10px;
+  }
+}
+@media (max-width: 370px) {
+  .boardbar .counts {
+    display: none;
+  }
+}
+@media (max-width: 445px) {
+  .board-title h1 {
+    white-space: nowrap;
+  }
+  .boardbar .flow-button span {
+    display: none;
+  }
+  .boardbar .flow-button {
+    min-height: 29px;
+    width: 32px;
+  }
+}

@@ -1,0 +1,15 @@
+export const features = [
+  ['route', '智能绕线', '拖过卡片，比较软线、直角和地铁线。', '画布编辑', 'clientIO/joint'],
+  ['lens', '连线透镜', '扫过端口，局部放大或查看路线标签。', '画布编辑', 'antvis/G6'],
+  ['knob', '阈值旋钮', '转动金额阈值，预览退款出口。', '画布编辑', 'jagenjo/litegraph.js'],
+  ['group', '封装子图', '框选步骤，封装并复用到画布。', '画布编辑', 'newcat/baklavajs'],
+  ['marks', '视图书签', '记住位置、缩放和子流程。', '画布导航', 'google-ai-edge/model-explorer'],
+  ['fly', '镜头飞行', '平滑飞到下一步或选定节点。', '画布导航', 'vasturiano/3d-force-graph'],
+  ['tokens', '并行令牌', '看请求分流、到达与汇合。', '运行调试', 'bpmn-io/bpmn-js-token-simulation'],
+  ['stream', '节点内输出', '回放回执，拨动循环轮次。', '运行调试', 'Ironclad/rivet'],
+  ['pins', '固定字段', '跨步骤追踪同一字段的值。', '运行调试', 'node-red/node-red'],
+  ['rules', '命中规则', '并排查看两次请求命中了哪行。', '运行调试', 'gorules/jdm-editor'],
+  ['matrix', '样本矩阵', '用同一句话比较两种阈值。', '历史分析', 'ianarawjo/ChainForge'],
+  ['timeline', '并行时间轴', '拖动时间，查看同时在运行的步骤。', '历史分析', 'jaegertracing/jaeger-ui'],
+  ['sankey', '退款流量图', '按经过人数查看分支，点击筛选记录。', '历史分析', 'd3/d3-sankey'],
+];

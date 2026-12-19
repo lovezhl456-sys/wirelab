@@ -1,0 +1,262 @@
+/* 节点外观与语义出口。端口中心与 SVG 使用相同的分布比例。 */
+.node .port.split-port {
+  top: calc(var(--slot) - 12px);
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  right: -10px;
+}
+.port.split-port::after {
+  content: attr(data-label);
+  position: absolute;
+  left: calc(100% + 1px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink);
+  font: 9px/1.2 system-ui;
+  white-space: nowrap;
+  background: var(--canvas);
+  padding: 1px 2px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.node[data-type='condition'] .node-icon {
+  border-radius: 4px;
+  transform: rotate(-45deg);
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--tone);
+}
+.node[data-type='condition'] .node-icon svg {
+  transform: rotate(45deg);
+}
+.node[data-type='join'] {
+  border-left: 5px double var(--tone);
+}
+.node[data-type='loop'] {
+  border-radius: 30px;
+}
+.node[data-type='loop'] .node-icon {
+  border-radius: 50%;
+  border: 1px dashed var(--tone);
+}
+.node[data-type='subflow'] {
+  box-shadow:
+    3px 3px var(--node),
+    4px 4px var(--tone),
+    var(--shadow);
+}
+.node[data-type='classifier'] .node-icon {
+  clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%);
+  padding-right: 4px;
+}
+.node[data-type='extract'] .node-icon {
+  border-inline: 2px solid var(--tone);
+  border-radius: 3px;
+}
+.node[data-type='template'] {
+  border-top: 2px dotted var(--tone);
+}
+.node[data-type='assign'] .node-icon {
+  border-radius: 50% 50% 5px 5px;
+}
+.node[data-type='http'] .node-icon {
+  border-radius: 50%;
+  color: var(--node);
+  background: var(--tone);
+}
+.node[data-type='list'] {
+  border-left: 4px solid var(--tone);
+}
+.node[data-type='approval'] .node-icon {
+  clip-path: polygon(50% 0, 98% 16%, 90% 67%, 50% 100%, 10% 67%, 2% 16%);
+  color: var(--node);
+  background: var(--tone);
+}
+.node.run-node {
+  border-color: var(--tone);
+}
+.node[data-run-note]::after {
+  content: attr(data-run-note);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 40px;
+  max-width: 175px;
+  background: var(--bar);
+  color: var(--tone);
+  border: 1px solid var(--node-border);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.edge.run-edge .body {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.edge.run-edge .hover-flow {
+  opacity: 1;
+  stroke: var(--ink);
+  stroke-dasharray: 3 12;
+  animation: lab-flow 1s linear infinite;
+}
+@keyframes lab-flow {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge.run-edge .hover-flow {
+    animation: none;
+  }
+}
+.node-lab {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  min-width: 0;
+}
+.node-lab .section-title i {
+  color: var(--accent);
+}
+.lab-picker,
+.lab-meta,
+.lab-actions,
+#child-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.node-lab select,
+.node-lab input {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 5px;
+  font: inherit;
+  padding: 5px 7px;
+  min-width: 0;
+}
+.lab-picker select {
+  flex: 1;
+  font-size: 12px;
+}
+.node-lab button,
+#child-crumb button {
+  border: 1px solid var(--node-border);
+  background: var(--surface);
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#lab-run,
+#lab-load {
+  background: var(--active);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.lab-meta {
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.lab-meta a {
+  font-size: 10px;
+  color: var(--muted);
+}
+#lab-tip {
+  font-size: 11px;
+  margin: 5px 0;
+  color: var(--muted);
+}
+#lab-fields {
+  display: grid;
+  gap: 6px;
+}
+#lab-fields label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+}
+#lab-fields span {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+#lab-fields input,
+#lab-fields select {
+  width: 0;
+  flex: 1;
+}
+.lab-actions {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.lab-actions:empty {
+  display: none;
+}
+#lab-record {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+}
+#lab-record summary {
+  cursor: pointer;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#lab-log {
+  max-height: 100px;
+  overflow: auto;
+  padding: 0 4px 0 21px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#lab-log .lab-json {
+  white-space: pre-wrap;
+  font:
+    11px/1.4 ui-monospace,
+    monospace;
+  color: var(--accent);
+}
+#child-crumb {
+  justify-content: space-between;
+  padding: 5px 16px;
+  background: var(--active);
+  color: var(--accent);
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .node-lab {
+    grid-column: 1/-1;
+  }
+  .node .port.split-port {
+    left: calc(var(--slot) - 14px);
+    right: auto;
+    top: auto;
+    bottom: -14px;
+    margin: 0;
+    width: 28px;
+    height: 28px;
+  }
+  .node .port.split-port::after {
+    inset: auto auto 0 50%;
+    transform: translate(-50%, 72%);
+    line-height: 1;
+    padding: 0;
+  }
+  .node[data-run-note]::after {
+    top: auto;
+    bottom: calc(100% + 2px);
+    left: 2px;
+    transform: none;
+    max-width: 104px;
+  }
+}

@@ -1,0 +1,416 @@
+:root {
+  color-scheme: dark;
+  --bg: #111419;
+  --bar: #14181e;
+  --side: #181c23;
+  --canvas: #111820;
+  --dot: #2b3742;
+  --surface: #20262e;
+  --node: #1e2730;
+  --line: #303943;
+  --cut: #ff8793;
+  --ink: #ecf0f4;
+  --muted: #a5b0bc;
+  --dim: #82919e;
+  --accent: #71e8c8;
+  --active: #183a35;
+  --hover: #29323b;
+  --shadow: 0 8px 22px #05090d36;
+  --tool: #1a2129;
+  --node-border: #455461;
+  --teal: #69dfc0;
+  --violet: #b49af0;
+  --blue: #89bcf2;
+  --amber: #eac184;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef2f3;
+  --bar: #fafcfc;
+  --side: #f7f9fa;
+  --canvas: #f1f5f5;
+  --dot: #cad5d6;
+  --surface: #e9eff0;
+  --node: #fff;
+  --line: #d1dcdd;
+  --cut: #af334e;
+  --ink: #172828;
+  --muted: #526663;
+  --dim: #657873;
+  --accent: #077d67;
+  --active: #dbf1ea;
+  --hover: #e1e9e8;
+  --shadow: 0 5px 15px #274b3f12;
+  --tool: #fbfdfd;
+  --node-border: #b6c9c7;
+  --teal: #249b80;
+  --violet: #895eb4;
+  --blue: #387caf;
+  --amber: #a76c27;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.5 'Inter',
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button svg,
+i svg,
+a svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+i {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.appbar {
+  height: 65px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 26px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 730;
+  letter-spacing: -1.25px;
+}
+
+.brand img {
+  display: block;
+}
+
+.product {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 530;
+}
+
+.app-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text-button,
+.icon-button,
+.wide-button,
+.flow-button,
+.reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.icon-button,
+.text-button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  height: 34px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.icon-button {
+  width: 35px;
+}
+
+.text-button {
+  padding: 0 12px;
+}
+
+h1 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+
+dialog {
+  width: min(570px, calc(100% - 24px));
+  max-height: min(83dvh, 780px);
+  border: 1px solid var(--node-border);
+  border-radius: 14px;
+  padding: 0;
+  background: var(--side);
+  color: var(--ink);
+  box-shadow: 0 20px 85px #0006;
+}
+
+dialog::backdrop {
+  background: #05090db5;
+  backdrop-filter: blur(3px);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) and (min-width: 701px) {
+  h1 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 700px) {
+  .appbar {
+    height: 52px;
+    gap: 10px;
+    padding: 0 13px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 27px;
+    height: 27px;
+  }
+  .product {
+    font-size: 11px;
+    padding-left: 9px;
+  }
+  .app-actions {
+    gap: 5px;
+  }
+  .text-button,
+  .icon-button {
+    height: 32px;
+  }
+  .text-button {
+    font-size: 11px;
+    padding: 0 6px;
+    gap: 3px;
+  }
+  .icon-button {
+    width: 31px;
+  }
+  h1 {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 两个实验室共用的顶部导航。 */
+.lab-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lab-entry,
+.lab-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  white-space: nowrap;
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.lab-entry:hover,
+.lab-back:hover {
+  background: var(--hover);
+  border-color: var(--node-border);
+}
+.lab-entry[aria-current='page'] {
+  background: var(--active);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-entry svg,
+.lab-entry i {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .appbar {
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .lab-entry,
+  .lab-back {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .appbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: auto;
+    padding: 8px 10px;
+  }
+  .appbar > .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .appbar > .app-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .lab-nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .lab-entry {
+    flex: 1;
+    min-height: 40px;
+  }
+}
+
+#binding-error,
+#lab-storage {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--cut);
+  margin: 6px 10px;
+}
+
+/* 历史回放和对话路径共用的 SVG 图。 */
+.historical-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+.historical-edge.unused {
+  stroke: var(--dim);
+  opacity: 0.5;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+.historical-edge.common {
+  stroke: var(--teal);
+}
+.historical-edge.a {
+  stroke: var(--hist-a);
+  stroke-width: 4.5;
+  stroke-dasharray: 10 4;
+}
+.historical-edge.b {
+  stroke: var(--hist-b);
+  stroke-width: 4.5;
+}
+.historical-node {
+  cursor: pointer;
+}
+.historical-node rect:first-child {
+  fill: var(--node);
+  stroke: var(--node-border);
+  stroke-width: 1.5;
+}
+.historical-node.inspected rect:first-child {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.historical-node.first-difference rect:first-child {
+  stroke: var(--amber);
+  stroke-width: 3;
+}
+.historical-node text {
+  pointer-events: none;
+  font-family: inherit;
+}
+.hn-name {
+  font-size: 15px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+.hn-type {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.hn-diff {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--amber);
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 4px;
+}
+.historical-node.replay-current rect:first-child {
+  stroke: var(--accent);
+  stroke-width: 4px;
+}
+.historical-node.first-difference.replay-current rect:first-child {
+  stroke: var(--amber);
+}

@@ -2,6 +2,8 @@
 
 在画布上拖动节点、拉线和断线，试用软线回弹、端口吸附、彗尾与电弧。退款示例从一条客户消息开始，可以单步执行、回放历史，或同步对比两次运行的分支。
 
+[代码导航与架构约定](docs/architecture.md) · [浏览器验收](review/审查整改与验收.md) · [第三方许可](vendor/NOTICE.txt)
+
 ## 本地运行
 
 需要 Python 3 和现代浏览器。以下命令会下载仓库，并在本机启动静态服务。如果已经下载，请直接在仓库根目录运行最后一行。
@@ -60,8 +62,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ### 新增或修改教程
 
-- 两个入口都通过 [workspace.js](workspace.js) 挂载正式应用。跨实验室时按需加载另一张正式页面及样式。正式控件与课程共用同一份标记、业务逻辑和样式，课程只负责准备示例、定位、提示与结果验证。
-- 在 [guide-lessons.js](guide-lessons.js) 对应的课程文件中声明步骤，优先使用现有的控件 ID 或业务属性。动态按钮由正式组件声明稳定的 `data-tour-id`，用 [anchor()](guide-steps.js) 引用。例如换货课按 `service.confirm` 定位，提交后检查实际换货单与剩余库存。按钮改名不会影响定位。
+- 两个入口都通过 [workspace.js](src/app/workspace.js) 挂载正式应用。跨实验室时按需加载另一张正式页面及样式。正式控件与课程共用同一份标记、业务逻辑和样式，课程只负责准备示例、定位、提示与结果验证。
+- 在 [课程目录](src/tutorial/courses/)对应的文件中声明步骤，优先使用现有的控件 ID 或业务属性。动态按钮由正式组件声明稳定的 `data-tour-id`，用 [anchor()](src/tutorial/courses/steps.js) 引用。例如换货课按 `service.confirm` 定位，提交后检查实际换货单与剩余库存。按钮改名不会影响定位。
 - 手动操作和「下一步」共用同一套通过条件。使用业务结果判断，例如连线两端、工作流的选路或发布后的版本。课程中的发布、历史和工具存储走当前会话，异步操作在退出时取消，避免把结果写入下一课。
 
 ### 教程验收
@@ -133,7 +135,7 @@ WIRELAB_COURSES=wire,insert,breakpoint node review/run.mjs check manual
 
 四节新教程均可手动操作，或点「下一步」演示。[选择包裹](http://127.0.0.1:8000/dialogue.html?tutorial=scene-parcel) · [确认换货](http://127.0.0.1:8000/dialogue.html?tutorial=scene-exchange) · [同件退换](http://127.0.0.1:8000/dialogue.html?tutorial=scene-conflict) · [任务对齐](http://127.0.0.1:8000/dialogue.html?tutorial=scene-compare)
 
-**模拟边界**　场景识别使用本地规则。包裹、合成商品和库存见[场景定义](dialogue-scenes.js)。每次新会话和实验独立，刷新已保存的会话会读回本地记录。已知同一商品的有效售后互斥，不明确的本轮退款商品先核对。样本里已有但没有商品行的审核中申请不推断为收纳盒。新规格、跨话题后重新报价都需要明确确认。这里的库存只反映本次模拟，不提交真实申请。
+**模拟边界**　场景识别使用本地规则。包裹、合成商品和库存见[场景定义](src/dialogue/scenarios/routes.js)。每次新会话和实验独立，刷新已保存的会话会读回本地记录。已知同一商品的有效售后互斥，不明确的本轮退款商品先核对。样本里已有但没有商品行的审核中申请不推断为收纳盒。新规格、跨话题后重新报价都需要明确确认。这里的库存只反映本次模拟，不提交真实申请。
 
 [第 6 期验收说明](review/results/dialogue-phase6.md) · [双端运行明细](review/results/dialogue-phase6.json) · [多场景单元测试](tests/dialogue-scenes.test.mjs)。沿用上方 WIRELAB_URL，分别执行 `node review/run.mjs check flows`、`flows-touch`、`multi`、`multi-touch` 组。
 
@@ -166,7 +168,7 @@ WIRELAB_COURSES=wire,insert,breakpoint node review/run.mjs check manual
 
 正在编辑的会话和绑定流程保存在当前标签页，单独复制快照网址无法传递流程。新对话按每页 24 轮展示，较早的消息可翻页查看。缺少必需节点、出口或含人工审批的画布会提示检查，不会自动切换到内置示例。回看历史不重新运行模型或业务节点。
 
-[两期验收记录](review/results/dialogue-snapshots.json) · [浏览器复测脚本](review/dialogue.mjs)。在已有 Playwright 环境中可分别运行 `node review/run.mjs check dialogue` 和 `node review/run.mjs check dialogue-touch`，用 `WIRELAB_URL` 指定站点根路径。
+[两期验收记录](review/results/dialogue-snapshots.json) · [浏览器复测脚本](tests/browser/dialogue.mjs)。在已有 Playwright 环境中可分别运行 `node review/run.mjs check dialogue` 和 `node review/run.mjs check dialogue-touch`，用 `WIRELAB_URL` 指定站点根路径。
 
 ### 从某一轮另试与同步回放
 
@@ -187,7 +189,7 @@ WIRELAB_COURSES=wire,insert,breakpoint node review/run.mjs check manual
 
 默认本地模拟。选「真实模型」后可配置 B 的规划模型、两组共用的执行模型及重复次数。点击调用才会发送样本及上下文，可能产生费用。真实模型结果与本地结果分开，评测结果保留到页面刷新。历史回放不重新请求模型。实验数据不进入单次退款流量统计。
 
-[第三、四期验收结果](review/results/dialogue-trials.json) · [执行与差异用例](tests/dialogue-trials.test.mjs) · [浏览器复测脚本](review/dialogue-trials.mjs)。浏览器组名为 `trial` 和 `trial-touch`。
+[第三、四期验收结果](review/results/dialogue-trials.json) · [执行与差异用例](tests/dialogue-trials.test.mjs) · [浏览器复测脚本](tests/browser/dialogue-trials.mjs)。浏览器组名为 `trial` 和 `trial-touch`。
 
 [第 5 期验收记录](review/results/dialogue-phase5.json) · [申请与评测测试](tests/dialogue-integrity.test.mjs) · [客户模拟测试](tests/dialogue-simulation.test.mjs)。在已有 Playwright 环境下，沿用上方的 WIRELAB_URL，运行 `node review/run.mjs check simulation`。其余检查组为 `simulation-touch`、`audit`、`audit-touch`、`model-fake`。模型替身组会拦截模型接口，不调用实际服务。
 
@@ -217,4 +219,4 @@ WIRELAB_COURSES=wire,insert,breakpoint node review/run.mjs check manual
 
 本地启动后，可直达[并行令牌](http://127.0.0.1:8000/?flow=refund&studio=tokens)、[命中规则](http://127.0.0.1:8000/?flow=refund&studio=rules)或[样本矩阵](http://127.0.0.1:8000/?flow=refund&studio=matrix)。每项工具内都附有 GitHub 原作链接。
 
-回归测试可在仓库根目录运行 `node --test tests/*.mjs`。基线、浏览器验收和复测方法记录在[审查整改与验收](review/审查整改与验收.md)中。
+回归测试可在仓库根目录运行 `node --test tests/*.test.mjs`。基线、浏览器验收和复测方法记录在[审查整改与验收](review/审查整改与验收.md)中。

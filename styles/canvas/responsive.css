@@ -1,0 +1,187 @@
+@media (min-width: 1550px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 312px;
+  }
+  .inspector {
+    padding: 27px 24px;
+  }
+  .boardbar {
+    height: 70px;
+  }
+}
+
+@media (max-width: 900px) and (min-width: 701px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  .inspector {
+    padding: 18px 14px;
+  }
+  .boardbar {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .board-title {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 700px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .boardbar {
+    height: 46px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .board-title {
+    gap: 6px;
+  }
+  .counts {
+    font-size: 10px;
+  }
+  .flow-button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .canvas {
+    flex: none;
+    height: clamp(360px, 57dvh, 525px);
+  }
+  .board-hint {
+    top: 9px;
+    left: 12px;
+    font-size: 10px;
+  }
+  .tool-dock,
+  .zoom-dock {
+    bottom: 8px;
+    padding: 3px;
+  }
+  .tool-dock {
+    left: 8px;
+  }
+  .zoom-dock {
+    right: 8px;
+  }
+  .tool {
+    width: 27px;
+    height: 28px;
+  }
+  .tool svg {
+    width: 15px;
+  }
+  .zoom-dock output {
+    min-width: 30px;
+  }
+  .statusbar {
+    min-height: 25px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 13px 14px 16px;
+    gap: 15px;
+    overflow: visible;
+  }
+  .section-title {
+    margin-bottom: 8px;
+  }
+  .modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .modes button {
+    font-size: 12px;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 3px;
+  }
+  .modes b {
+    display: none;
+  }
+  .modes button i svg {
+    width: 14px;
+  }
+  .parameters,
+  .try-section {
+    padding-top: 12px;
+  }
+  .parameters .section-title {
+    margin-bottom: 4px;
+  }
+  .field {
+    margin-top: 9px;
+  }
+  .try-section p {
+    min-height: 0;
+  }
+  .inspector-foot {
+    margin: 0;
+  }
+  .node {
+    width: 132px;
+    height: 57px;
+    padding: 0 11px;
+    gap: 8px;
+    border-radius: 8px;
+  }
+  .node strong {
+    font-size: 13px;
+  }
+  .node small {
+    font-size: 10px;
+  }
+  .node-icon {
+    width: 26px;
+    height: 28px;
+  }
+  .node-icon svg {
+    width: 16px;
+  }
+  .port {
+    width: 28px;
+    height: 28px;
+  }
+  .port[data-dir='in'] {
+    left: calc(50% - 14px);
+    top: -14px;
+  }
+  .port[data-dir='out'] {
+    left: calc(50% - 14px);
+    right: auto;
+    top: auto;
+    bottom: -14px;
+  }
+  .port:before {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge .hover-flow {
+    animation: none !important;
+  }
+}
+
+.license-link {
+  padding: 10px 20px 16px;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  /* 扩大端口触摸区，保留可辨认的圆点及节点中央的拖动区。 */
+  .port::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+  }
+}

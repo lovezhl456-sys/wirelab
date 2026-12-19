@@ -1,165 +1,356 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <title>对话实验室 · Wirelab</title>
-  <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem('wirelab-theme')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
-  <link rel="stylesheet" href="./style.css?v=7">
-  <link rel="stylesheet" href="./dialogue.css?v=6">
-  <link rel="stylesheet" href="./dialogue-linkage.css?v=3">
-  <link rel="stylesheet" href="./dialogue-studio.css?v=14">
-  <link rel="stylesheet" href="./dialogue-simulation.css?v=14">
-  <link rel="stylesheet" href="./dialogue-scenes.css?v=14">
-  <script defer src="./vendor/rete-2.0.5.min.js"></script>
-  <script src="./assets.js?v=16"></script>
-  <script type="module">import "./workspace.js";</script>
-  <link rel="stylesheet" href="./guide.css?v=16">
-</head>
-<body class="lab-page">
-  <header class="appbar">
-    <a class="brand" href="./" aria-label="Wirelab 首页"><img src="./mark.svg" width="34" height="34" alt=""><span>Wirelab</span></a>
-    <nav class="lab-nav" aria-label="实验室导航">
-      <a class="lab-entry" href="./"><i data-icon="diagram" aria-hidden="true"></i>工作流连线实验室</a>
-      <a class="lab-entry" href="./dialogue.html" aria-current="page"><i data-icon="message" aria-hidden="true"></i>对话实验室</a>
-      <button class="lab-entry guide-entry" data-open-guide disabled title="开启教程" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>教程中心</button>
-    </nav>
-    <div class="app-actions">
-      <a class="lab-back" href="./?flow=refund">退款画布 <span aria-hidden="true">↗</span></a>
-      <button type="button" id="lab-theme" class="icon-button" aria-label="切换主题" title="切换主题"></button>
-    </div>
-  </header>
-  <main class="dialogue-main">
-    <section class="dialogue-heading" aria-labelledby="dialogue-title">
-      <div><h1 id="dialogue-title">对话实验室</h1><p>一个会话处理退款、物流和换货，查看每轮如何选路和执行。</p></div>
-      <div class="trial-launch">
-      <button id="lab-simulate" class="lab-quiet" type="button" aria-haspopup="dialog"><i data-icon="play" aria-hidden="true"></i>模拟客户</button>
-      <button id="lab-evaluate" class="lab-quiet" type="button"><span aria-hidden="true">◫</span> 策略评测</button>
-      <div id="lab-modes" class="lab-segments" role="group" aria-label="运行方式">
-        <button type="button" data-mode="local" aria-pressed="true">本地模拟</button>
-        <button type="button" data-mode="model" aria-pressed="false">模型工作流</button>
-      </div></div>
-    </section>
-    <section id="lab-models" class="lab-models" hidden aria-label="模型配置">
-      <label>规划模型 <select id="lab-planner" disabled></select></label>
-      <label>执行模型 <select id="lab-executor" disabled></select></label>
-      <p id="lab-model-status" role="status"></p>
-    </section>
-    <div id="sim-mobile" class="lab-segments" role="group" aria-label="实验视图" hidden>
-      <button type="button" data-pane="chat" aria-pressed="true">客户对话</button>
-      <button type="button" data-pane="trace" aria-pressed="false">规划与执行追踪</button>
-    </div>
-    <div class="dialogue-grid">
-      <section class="dialogue-pane lab-chat" aria-labelledby="lab-chat-title">
-        <header class="lab-pane-head"><div><h2 id="lab-chat-title">多场景对话</h2><p id="lab-chat-caption">模拟订单 · 多轮会话</p></div><div class="session-actions"><button id="lab-history" type="button" class="lab-quiet">会话记录</button><button id="lab-new" class="lab-quiet" type="button">新建会话</button></div>
-          <div id="sim-session" class="session-actions" hidden><button id="sim-records" class="lab-quiet" type="button">实验记录</button><button id="sim-exit" class="lab-quiet" type="button">返回对话</button></div>
-        </header>
-        <div class="scene-bar">
-          <div class="lab-segments" id="scene-picker" role="group" aria-label="场景入口">
-            <button type="button" data-scene="auto" aria-pressed="true">自动识别</button>
-            <button type="button" data-scene="refund">退款</button>
-            <button type="button" data-scene="shipping">物流</button>
-            <button type="button" data-scene="exchange">换货</button>
-          </div>
-          <label id="scene-fault-field"><select id="scene-fault" aria-label="物流演练" title="只影响下一次物流查询"></select></label>
-        </div>
-        <details class="lab-binding" id="lab-binding">
-          <summary><span id="lab-origin"></span><span id="lab-limit"></span></summary>
-          <div id="lab-binding-info"></div>
-        </details>
-        <p id="lab-storage" role="alert" hidden></p>
-        <div id="lab-turns" class="lab-turns" role="log" aria-label="多场景对话消息" aria-live="polite"></div>
-        <section id="sim-panel" aria-label="客户模拟控制" hidden>
-          <div class="sim-status"><strong id="sim-status" role="status"></strong><button id="sim-profile" type="button">客户资料 ↗</button></div>
-          <div id="sim-controls"></div>
-          <p id="sim-reason"></p>
-        </section>
-        <form id="lab-compose" class="lab-compose">
-          <div id="scene-examples" class="lab-examples" hidden></div>
-          <div id="lab-examples" class="lab-examples" aria-label="客服消息示例"></div>
-          <label class="lab-sr" for="lab-input">客户消息</label>
-          <div class="lab-input-row"><textarea id="lab-input" rows="2" required maxlength="600" placeholder="输入客户的话…"></textarea><button id="lab-send" class="lab-send" type="submit">发送 <span aria-hidden="true">↗</span></button></div>
-          <p id="lab-chat-status" role="status"></p>
-        </form>
-      </section>
-      <section id="lab-trace-pane" class="dialogue-pane lab-trace" aria-labelledby="lab-trace-title">
-        <header class="lab-pane-head"><div><h2 id="lab-trace-title">规划与执行追踪</h2><p id="lab-trace-caption" role="status"></p></div><span id="lab-version" class="memory-version">记忆 v0</span></header>
-        <div class="lab-trace-tools">
-          <div id="lab-view" class="lab-segments" role="group" aria-label="追踪视图">
-            <button type="button" data-view="linkage" aria-pressed="true">联动图</button>
-            <button type="button" data-view="strategy" aria-pressed="false">会话策略</button>
-            <button type="button" data-view="trace" aria-pressed="false">工作流执行</button>
-            <button type="button" data-view="tasks" aria-pressed="false">任务</button>
-            <button type="button" data-view="memory" aria-pressed="false">会话记忆</button>
-          </div>
-          <label id="lab-round-field" hidden><span class="lab-sr">查看轮次</span><select id="lab-round" aria-label="查看轮次" disabled><option>尚未运行</option></select></label>
-        </div>
-        <div id="lab-tasks" hidden aria-label="本轮业务对象"></div>
-        <div id="lab-linkage" class="lab-linkage" aria-label="模型与记忆联动">
-          <div class="linkage-chart">
-            <div class="linkage-status">
-              <span id="linkage-mode"></span>
-              <span id="linkage-run-mode"></span>
-              <button class="linkage-replay" id="linkage-replay" type="button" disabled><i data-icon="play" aria-hidden="true"></i><span>重播信号</span></button>
-            </div>
-            <div class="linkage-flow">
-              <canvas class="linkage-rails" aria-hidden="true"></canvas>
-              <button class="linkage-node" type="button" data-node="planner" aria-label="自规划模型，查看会话策略">
-                <span class="linkage-node-head"><i data-icon="brain" aria-hidden="true"></i><strong>自规划模型<small>会话级</small></strong></span>
-                <span class="linkage-state" data-part="status"></span><span class="linkage-detail" data-part="detail"></span>
-              </button>
-              <button class="linkage-node" type="button" data-node="memory" aria-label="会话记忆，查看数据快照">
-                <i class="linkage-core" data-icon="database" aria-hidden="true"></i>
-                <span class="linkage-memory-copy"><strong>会话记忆</strong><span class="linkage-state" data-part="status"></span><span class="linkage-detail" data-part="detail"></span></span>
-              </button>
-              <button class="linkage-node" type="button" data-node="executor" aria-label="执行模型，查看工作流执行">
-                <span class="linkage-node-head"><i data-icon="diagram" aria-hidden="true"></i><strong>执行模型<small>逐轮执行</small></strong></span>
-                <span class="linkage-state" data-part="status"></span><span class="linkage-detail" data-part="detail"></span>
-              </button>
-              <button class="linkage-edge" type="button" data-edge="write" aria-label="写入记忆详情" aria-controls="linkage-inspector" aria-expanded="false"><span>写入</span></button>
-              <button class="linkage-edge" type="button" data-edge="read" aria-label="读取快照详情" aria-controls="linkage-inspector" aria-expanded="false"><span>读取</span></button>
-              <button class="linkage-edge" type="button" data-edge="feedback" aria-label="工作流反馈详情" aria-controls="linkage-inspector" aria-expanded="false"><span>工作流反馈</span></button>
-            </div>
-          </div>
-          <section id="linkage-inspector" class="linkage-inspector" aria-labelledby="linkage-inspector-title" hidden>
-            <header class="linkage-inspector-head">
-              <div><h3 id="linkage-inspector-title" tabindex="-1"></h3><p id="linkage-inspector-scope"></p></div>
-              <button id="linkage-inspector-close" class="lab-quiet" type="button">关闭详情</button>
-            </header>
-            <div id="linkage-inspector-body"></div>
-          </section>
-          <section class="linkage-activity" aria-labelledby="linkage-activity-title">
-            <h3 id="linkage-activity-title">链路事件</h3><ol id="linkage-events" aria-label="链路事件记录"></ol>
-          </section>
-        </div>
-        <div id="lab-trace-body" class="lab-trace-body" aria-live="polite"></div>
-        <footer id="turn-strip" hidden>
-          <div id="turn-numbers" role="group" aria-label="按轮次查看执行"></div>
-          <div class="turn-actions"><button id="turn-snapshot" type="button">本轮变化</button><button id="turn-fork" type="button">从这里另试 ↗</button></div>
-        </footer>
-      </section>
-    </div>
-  </main>
-  <dialog id="sim-dialog" aria-labelledby="sim-title">
-    <header class="sim-top">
-      <h2 id="sim-title">模拟客户</h2>
-      <nav class="lab-segments" aria-label="模拟客户工具">
-        <button data-sim-view="setup">客户卡</button><button data-sim-view="history">实验记录</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>对话实验室 · Wirelab</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('wirelab-theme') || 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/dialogue/lab.css" />
+    <link rel="stylesheet" href="./styles/dialogue/linkage.css" />
+    <link rel="stylesheet" href="./styles/dialogue/studio.css" />
+    <link rel="stylesheet" href="./styles/dialogue/simulation.css" />
+    <link rel="stylesheet" href="./styles/dialogue/scenes.css" />
+    <script defer src="./vendor/rete-2.0.5.min.js"></script>
+    <script type="module" src="./src/app/dialogue-entry.js"></script>
+    <link rel="stylesheet" href="./styles/guide.css" data-tutorial-styles />
+  </head>
+  <body class="lab-page">
+    <header class="appbar">
+      <a class="brand" href="./" aria-label="Wirelab 首页">
+        <img src="./assets/mark.svg" width="34" height="34" alt="" />
+        <span>Wirelab</span>
+      </a>
+      <nav class="lab-nav" aria-label="实验室导航">
+        <a class="lab-entry" href="./">
+          <i data-icon="diagram" aria-hidden="true"></i>
+          工作流连线实验室
+        </a>
+        <a class="lab-entry" href="./dialogue.html" aria-current="page">
+          <i data-icon="message" aria-hidden="true"></i>
+          对话实验室
+        </a>
+        <button
+          class="lab-entry guide-entry"
+          data-open-guide
+          disabled
+          title="开启教程"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14" />
+          </svg>
+          教程中心
+        </button>
       </nav>
-      <button id="sim-close" type="button" aria-label="关闭模拟面板" class="lab-quiet">×</button>
+      <div class="app-actions">
+        <a class="lab-back" href="./?flow=refund">
+          退款画布
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button
+          type="button"
+          id="lab-theme"
+          class="icon-button"
+          aria-label="切换主题"
+          title="切换主题"
+        ></button>
+      </div>
     </header>
-    <p id="sim-error" role="alert" hidden></p>
-    <div id="sim-content"></div>
-  </dialog>
-  <dialog id="trial-dialog" aria-labelledby="trial-title">
-    <header class="trial-top"><div><small>Wirelab · 对话实验室</small><h2 id="trial-title">会话实验</h2></div>
-      <nav aria-label="实验工具"><button data-trial="history">会话记录</button><button data-trial="evaluation">策略评测</button></nav>
-      <button id="trial-close" aria-label="关闭实验">×</button>
-    </header>
-    <p id="trial-notice" role="status" hidden></p>
-    <div id="trial-body"></div>
-  </dialog>
-</body>
+    <main class="dialogue-main">
+      <section class="dialogue-heading" aria-labelledby="dialogue-title">
+        <div>
+          <h1 id="dialogue-title">对话实验室</h1>
+          <p>一个会话处理退款、物流和换货，查看每轮如何选路和执行。</p>
+        </div>
+        <div class="trial-launch">
+          <button id="lab-simulate" class="lab-quiet" type="button" aria-haspopup="dialog">
+            <i data-icon="play" aria-hidden="true"></i>
+            模拟客户
+          </button>
+          <button id="lab-evaluate" class="lab-quiet" type="button">
+            <span aria-hidden="true">◫</span>
+            策略评测
+          </button>
+          <div id="lab-modes" class="lab-segments" role="group" aria-label="运行方式">
+            <button type="button" data-mode="local" aria-pressed="true">本地模拟</button>
+            <button type="button" data-mode="model" aria-pressed="false">模型工作流</button>
+          </div>
+        </div>
+      </section>
+      <section id="lab-models" class="lab-models" hidden aria-label="模型配置">
+        <label>
+          规划模型
+          <select id="lab-planner" disabled></select>
+        </label>
+        <label>
+          执行模型
+          <select id="lab-executor" disabled></select>
+        </label>
+        <p id="lab-model-status" role="status"></p>
+      </section>
+      <div id="sim-mobile" class="lab-segments" role="group" aria-label="实验视图" hidden>
+        <button type="button" data-pane="chat" aria-pressed="true">客户对话</button>
+        <button type="button" data-pane="trace" aria-pressed="false">规划与执行追踪</button>
+      </div>
+      <div class="dialogue-grid">
+        <section class="dialogue-pane lab-chat" aria-labelledby="lab-chat-title">
+          <header class="lab-pane-head">
+            <div>
+              <h2 id="lab-chat-title">多场景对话</h2>
+              <p id="lab-chat-caption">模拟订单 · 多轮会话</p>
+            </div>
+            <div class="session-actions">
+              <button id="lab-history" type="button" class="lab-quiet">会话记录</button>
+              <button id="lab-new" class="lab-quiet" type="button">新建会话</button>
+            </div>
+            <div id="sim-session" class="session-actions" hidden>
+              <button id="sim-records" class="lab-quiet" type="button">实验记录</button>
+              <button id="sim-exit" class="lab-quiet" type="button">返回对话</button>
+            </div>
+          </header>
+          <div class="scene-bar">
+            <div class="lab-segments" id="scene-picker" role="group" aria-label="场景入口">
+              <button type="button" data-scene="auto" aria-pressed="true">自动识别</button>
+              <button type="button" data-scene="refund">退款</button>
+              <button type="button" data-scene="shipping">物流</button>
+              <button type="button" data-scene="exchange">换货</button>
+            </div>
+            <label id="scene-fault-field">
+              <select id="scene-fault" aria-label="物流演练" title="只影响下一次物流查询"></select>
+            </label>
+          </div>
+          <details class="lab-binding" id="lab-binding">
+            <summary>
+              <span id="lab-origin"></span>
+              <span id="lab-limit"></span>
+            </summary>
+            <div id="lab-binding-info"></div>
+          </details>
+          <p id="lab-storage" role="alert" hidden></p>
+          <div
+            id="lab-turns"
+            class="lab-turns"
+            role="log"
+            aria-label="多场景对话消息"
+            aria-live="polite"
+          ></div>
+          <section id="sim-panel" aria-label="客户模拟控制" hidden>
+            <div class="sim-status">
+              <strong id="sim-status" role="status"></strong>
+              <button id="sim-profile" type="button">客户资料 ↗</button>
+            </div>
+            <div id="sim-controls"></div>
+            <p id="sim-reason"></p>
+          </section>
+          <form id="lab-compose" class="lab-compose">
+            <div id="scene-examples" class="lab-examples" hidden></div>
+            <div id="lab-examples" class="lab-examples" aria-label="客服消息示例"></div>
+            <label class="lab-sr" for="lab-input">客户消息</label>
+            <div class="lab-input-row">
+              <textarea
+                id="lab-input"
+                rows="2"
+                required
+                maxlength="600"
+                placeholder="输入客户的话…"
+              ></textarea>
+              <button id="lab-send" class="lab-send" type="submit">
+                发送
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <p id="lab-chat-status" role="status"></p>
+          </form>
+        </section>
+        <section id="lab-trace-pane" class="dialogue-pane lab-trace" aria-labelledby="lab-trace-title">
+          <header class="lab-pane-head">
+            <div>
+              <h2 id="lab-trace-title">规划与执行追踪</h2>
+              <p id="lab-trace-caption" role="status"></p>
+            </div>
+            <span id="lab-version" class="memory-version">记忆 v0</span>
+          </header>
+          <div class="lab-trace-tools">
+            <div id="lab-view" class="lab-segments" role="group" aria-label="追踪视图">
+              <button type="button" data-view="linkage" aria-pressed="true">联动图</button>
+              <button type="button" data-view="strategy" aria-pressed="false">会话策略</button>
+              <button type="button" data-view="trace" aria-pressed="false">工作流执行</button>
+              <button type="button" data-view="tasks" aria-pressed="false">任务</button>
+              <button type="button" data-view="memory" aria-pressed="false">会话记忆</button>
+            </div>
+            <label id="lab-round-field" hidden>
+              <span class="lab-sr">查看轮次</span>
+              <select id="lab-round" aria-label="查看轮次" disabled>
+                <option>尚未运行</option>
+              </select>
+            </label>
+          </div>
+          <div id="lab-tasks" hidden aria-label="本轮业务对象"></div>
+          <div id="lab-linkage" class="lab-linkage" aria-label="模型与记忆联动">
+            <div class="linkage-chart">
+              <div class="linkage-status">
+                <span id="linkage-mode"></span>
+                <span id="linkage-run-mode"></span>
+                <button class="linkage-replay" id="linkage-replay" type="button" disabled>
+                  <i data-icon="play" aria-hidden="true"></i>
+                  <span>重播信号</span>
+                </button>
+              </div>
+              <div class="linkage-flow">
+                <canvas class="linkage-rails" aria-hidden="true"></canvas>
+                <button
+                  class="linkage-node"
+                  type="button"
+                  data-node="planner"
+                  aria-label="自规划模型，查看会话策略"
+                >
+                  <span class="linkage-node-head">
+                    <i data-icon="brain" aria-hidden="true"></i>
+                    <strong>
+                      自规划模型
+                      <small>会话级</small>
+                    </strong>
+                  </span>
+                  <span class="linkage-state" data-part="status"></span>
+                  <span class="linkage-detail" data-part="detail"></span>
+                </button>
+                <button
+                  class="linkage-node"
+                  type="button"
+                  data-node="memory"
+                  aria-label="会话记忆，查看数据快照"
+                >
+                  <i class="linkage-core" data-icon="database" aria-hidden="true"></i>
+                  <span class="linkage-memory-copy">
+                    <strong>会话记忆</strong>
+                    <span class="linkage-state" data-part="status"></span>
+                    <span class="linkage-detail" data-part="detail"></span>
+                  </span>
+                </button>
+                <button
+                  class="linkage-node"
+                  type="button"
+                  data-node="executor"
+                  aria-label="执行模型，查看工作流执行"
+                >
+                  <span class="linkage-node-head">
+                    <i data-icon="diagram" aria-hidden="true"></i>
+                    <strong>
+                      执行模型
+                      <small>逐轮执行</small>
+                    </strong>
+                  </span>
+                  <span class="linkage-state" data-part="status"></span>
+                  <span class="linkage-detail" data-part="detail"></span>
+                </button>
+                <button
+                  class="linkage-edge"
+                  type="button"
+                  data-edge="write"
+                  aria-label="写入记忆详情"
+                  aria-controls="linkage-inspector"
+                  aria-expanded="false"
+                >
+                  <span>写入</span>
+                </button>
+                <button
+                  class="linkage-edge"
+                  type="button"
+                  data-edge="read"
+                  aria-label="读取快照详情"
+                  aria-controls="linkage-inspector"
+                  aria-expanded="false"
+                >
+                  <span>读取</span>
+                </button>
+                <button
+                  class="linkage-edge"
+                  type="button"
+                  data-edge="feedback"
+                  aria-label="工作流反馈详情"
+                  aria-controls="linkage-inspector"
+                  aria-expanded="false"
+                >
+                  <span>工作流反馈</span>
+                </button>
+              </div>
+            </div>
+            <section
+              id="linkage-inspector"
+              class="linkage-inspector"
+              aria-labelledby="linkage-inspector-title"
+              hidden
+            >
+              <header class="linkage-inspector-head">
+                <div>
+                  <h3 id="linkage-inspector-title" tabindex="-1"></h3>
+                  <p id="linkage-inspector-scope"></p>
+                </div>
+                <button id="linkage-inspector-close" class="lab-quiet" type="button">关闭详情</button>
+              </header>
+              <div id="linkage-inspector-body"></div>
+            </section>
+            <section class="linkage-activity" aria-labelledby="linkage-activity-title">
+              <h3 id="linkage-activity-title">链路事件</h3>
+              <ol id="linkage-events" aria-label="链路事件记录"></ol>
+            </section>
+          </div>
+          <div id="lab-trace-body" class="lab-trace-body" aria-live="polite"></div>
+          <footer id="turn-strip" hidden>
+            <div id="turn-numbers" role="group" aria-label="按轮次查看执行"></div>
+            <div class="turn-actions">
+              <button id="turn-snapshot" type="button">本轮变化</button>
+              <button id="turn-fork" type="button">从这里另试 ↗</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+    </main>
+    <dialog id="sim-dialog" aria-labelledby="sim-title">
+      <header class="sim-top">
+        <h2 id="sim-title">模拟客户</h2>
+        <nav class="lab-segments" aria-label="模拟客户工具">
+          <button data-sim-view="setup">客户卡</button>
+          <button data-sim-view="history">实验记录</button>
+        </nav>
+        <button id="sim-close" type="button" aria-label="关闭模拟面板" class="lab-quiet">×</button>
+      </header>
+      <p id="sim-error" role="alert" hidden></p>
+      <div id="sim-content"></div>
+    </dialog>
+    <dialog id="trial-dialog" aria-labelledby="trial-title">
+      <header class="trial-top">
+        <div>
+          <small>Wirelab · 对话实验室</small>
+          <h2 id="trial-title">会话实验</h2>
+        </div>
+        <nav aria-label="实验工具">
+          <button data-trial="history">会话记录</button>
+          <button data-trial="evaluation">策略评测</button>
+        </nav>
+        <button id="trial-close" aria-label="关闭实验">×</button>
+      </header>
+      <p id="trial-notice" role="status" hidden></p>
+      <div id="trial-body"></div>
+    </dialog>
+  </body>
 </html>

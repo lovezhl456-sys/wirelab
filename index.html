@@ -1,291 +1,793 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <title>Wirelab · 工作流连线实验室</title>
-  <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem('wirelab-theme')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
-  <link rel="stylesheet" href="./style.css?v=7">
-  <link rel="stylesheet" href="./studio.css?v=7">
-  <link rel="stylesheet" href="./dialogue.css?v=6">
-  <script defer src="./vendor/rete-2.0.5.min.js"></script>
-  <script src="./assets.js?v=16"></script>
-  <script type="module">import "./workspace.js";</script>
-  <link rel="stylesheet" href="./guide.css?v=16">
-</head>
-<body>
-  <header class="appbar">
-    <div class="brand"><img src="./mark.svg" width="34" height="34" alt=""><span>Wirelab</span></div>
-    <nav class="lab-nav" aria-label="实验室导航">
-      <a class="lab-entry" href="./" aria-current="page"><i data-icon="diagram" aria-hidden="true"></i>工作流连线实验室</a>
-      <a class="lab-entry" href="./dialogue.html"><i data-icon="message" aria-hidden="true"></i>对话实验室</a>
-      <button class="lab-entry guide-entry" data-open-guide disabled title="开启教程" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>教程中心</button>
-    </nav>
-    <div class="app-actions">
-      <button id="studio-launch" class="text-button" aria-haspopup="dialog"><i data-icon="sliders"></i>工作流工具</button>
-      <button id="sources" aria-label="开源项目" class="text-button"><i data-icon="layers"></i><span>开源项目</span></button>
-      <button id="theme" class="icon-button" aria-label="切换到浅色模式" title="切换主题"><i data-icon="sun"></i></button>
-    </div>
-  </header>
-  <main class="workspace">
-    <aside id="refund-chat" hidden aria-labelledby="chat-title">
-      <header class="chat-head"><i data-icon="message"></i><div><h2 id="chat-title">退款对话</h2><small>本地 AI 模拟 · 每条消息独立处理</small></div></header>
-      <div class="chat-binding">
-        <button type="button" id="use-dialogue" title="在新标签页用当前工作流开始多轮对话">用这版对话 <span aria-hidden="true">↗</span></button>
-        <p role="alert" id="binding-error" hidden></p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Wirelab · 工作流连线实验室</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('wirelab-theme') || 'dark';
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/canvas/board.css" />
+    <link rel="stylesheet" href="./styles/canvas/panels.css" />
+    <link rel="stylesheet" href="./styles/canvas/responsive.css" />
+    <link rel="stylesheet" href="./styles/canvas/tools.css" />
+    <link rel="stylesheet" href="./styles/canvas/nodes.css" />
+    <link rel="stylesheet" href="./styles/canvas/refund.css" />
+    <link rel="stylesheet" href="./styles/canvas/history.css" />
+    <link rel="stylesheet" href="./styles/canvas/studio.css" />
+    <script defer src="./vendor/rete-2.0.5.min.js"></script>
+    <script type="module" src="./src/app/canvas-entry.js"></script>
+    <link rel="stylesheet" href="./styles/guide.css" data-tutorial-styles />
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="brand">
+        <img src="./assets/mark.svg" width="34" height="34" alt="" />
+        <span>Wirelab</span>
       </div>
-      <nav class="run-nav" aria-label="左栏内容"><button id="tab-chat" aria-pressed="true">对话</button><button id="tab-history" aria-pressed="false">历史记录</button></nav>
-      <div id="archive-sidebar" class="archive-sidebar" hidden>
-        <div class="archive-modes" role="group" aria-label="历史查看方式"><button id="archive-single" aria-pressed="true">单次回放</button><button id="archive-compare" aria-pressed="false">点选两条对比</button></div>
-        <div id="archive-browse"><label for="archive-search">查找记录 <span id="archive-count"></span></label><input type="search" id="archive-search" placeholder="订单号、金额或处理结果"><div id="archive-list" aria-label="模拟记录"></div></div>
+      <nav class="lab-nav" aria-label="实验室导航">
+        <a class="lab-entry" href="./" aria-current="page">
+          <i data-icon="diagram" aria-hidden="true"></i>
+          工作流连线实验室
+        </a>
+        <a class="lab-entry" href="./dialogue.html">
+          <i data-icon="message" aria-hidden="true"></i>
+          对话实验室
+        </a>
+        <button
+          class="lab-entry guide-entry"
+          data-open-guide
+          disabled
+          title="开启教程"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14" />
+          </svg>
+          教程中心
+        </button>
+      </nav>
+      <div class="app-actions">
+        <button id="studio-launch" class="text-button" aria-haspopup="dialog">
+          <i data-icon="sliders"></i>
+          工作流工具
+        </button>
+        <button id="sources" aria-label="开源项目" class="text-button">
+          <i data-icon="layers"></i>
+          <span>开源项目</span>
+        </button>
+        <button id="theme" class="icon-button" aria-label="切换到浅色模式" title="切换主题">
+          <i data-icon="sun"></i>
+        </button>
       </div>
-      <div id="compare-tray" hidden><span id="compare-hint" role="status"></span><button id="clear-picks" type="button">清空选择</button></div>
-      <div id="chat-messages" role="log" aria-label="客服对话"><p id="chat-welcome">选择一条例句，或输入订单号、退款金额和商品情况。发送后可在画布上跟随处理过程。</p></div>
-      <form id="chat-compose">
-        <div class="chat-samples" aria-label="填入示例"><button type="button" data-refund-sample="evidence">已附凭证</button><button type="button" data-refund-sample="noEvidence">未附凭证</button><button type="button" data-refund-sample="auto">小额退款</button><button type="button" data-refund-sample="progress">查进度</button><button type="button" data-refund-sample="withdraw">撤销申请</button></div>
-        <label for="refund-input">客户消息</label>
-        <textarea id="refund-input" rows="3" maxlength="600" required placeholder="输入一条退款请求…"></textarea>
-        <div class="chat-send"><button type="button" id="rd-start">单步发送</button><button id="refund-start" type="submit">发送并运行</button></div>
-      </form>
-    </aside>
-    <section class="board" aria-labelledby="board-title">
-      <div class="boardbar">
-        <div class="board-title"><i data-icon="diagram"></i><h1 id="board-title">售后咨询流程</h1></div>
-        <div class="board-meta"><span class="counts" id="counts"></span><small id="draft-state" role="status" title="草稿自动保存在当前浏览器">本地草稿</small></div>
-        <button id="open-play" class="play-launch" aria-haspopup="dialog"><i data-icon="spark"></i>画布特效</button>
-        <button id="flow" class="flow-button" aria-pressed="false" title="沿已有连线演示流向"><i data-icon="play"></i><span>演示流向</span></button>
-      </div>
-      <div id="refund-form" hidden>
-        <div class="refund-debugbar" aria-label="退款调试控制">
-          <button type="button" id="refund-stop" hidden>停止</button><button type="button" id="rd-pause" hidden>暂停</button><button type="button" id="rd-next" hidden>下一步</button><button type="button" id="rd-resume" hidden>连续运行</button>
-          <button type="button" id="rd-fork" title="保留 A，在新标签页用同一句话编辑运行 B" hidden>派生新运行 ↗</button><a id="fork-link" target="_blank" rel="noopener" hidden>打开派生 B ↗</a>
-          <button type="button" id="refund-focus" title="放大所选节点或对话入口">放大节点</button>
-          <span id="rd-status" role="status"></span>
-          <span id="route-slot"><span id="route-control" hidden><button type="button" id="route-toggle" aria-pressed="false" aria-describedby="route-count" title="高亮模拟中实际经过的连线，再点恢复全图">运行链路</button><span id="route-count" hidden></span><button type="button" id="archive-open" aria-controls="archive-panel">运行历史</button><span id="archive-notice" role="status" hidden></span></span></span>
+    </header>
+    <main class="workspace">
+      <aside id="refund-chat" hidden aria-labelledby="chat-title">
+        <header class="chat-head">
+          <i data-icon="message"></i>
+          <div>
+            <h2 id="chat-title">退款对话</h2>
+            <small>本地 AI 模拟 · 每条消息独立处理</small>
+          </div>
+        </header>
+        <div class="chat-binding">
+          <button type="button" id="use-dialogue" title="在新标签页用当前工作流开始多轮对话">
+            用这版对话
+            <span aria-hidden="true">↗</span>
+          </button>
+          <p role="alert" id="binding-error" hidden></p>
         </div>
-        <label class="chat-follow"><input id="refund-follow" type="checkbox">跟随节点</label>
-        <div id="refund-live" role="status" aria-live="polite"></div>
-        <div id="fork-banner" hidden><span id="fork-origin"></span> <button type="button" id="fork-checkpoint">查看 A 暂停现场</button></div>
-        <div id="refund-choices" hidden></div>
-      </div>
-      <div id="studio-home"><section id="studio-panel" aria-label="工作流工具" hidden>
-        <div class="studio-heading"><select id="studio-picker" aria-label="切换工作流工具"></select><span id="studio-help"></span><a id="studio-source" target="_blank" rel="noopener">原作 ↗</a><button id="studio-close" aria-label="收起工作流工具">收起</button></div>
-        <div id="studio-controls"></div><div id="studio-content"></div><output id="studio-status" aria-live="polite"></output>
-      </section></div>
-      <div id="child-crumb" hidden>
-        <div class="child-pathbar"><button id="child-back">‹ 返回上层画布</button><strong id="child-path"></strong></div>
-        <div class="child-versionbar"><span id="child-release-state"></span><button id="child-versions">版本记录</button><button id="child-runs">运行记录</button><button id="child-publish">发布版本</button></div>
-      </div>
-      <div id="play-strip" class="play-strip" hidden>
-        <strong id="play-title"></strong><span id="play-instruction"></span>
-        <button id="play-sound" aria-pressed="true" hidden>声音开</button>
-        <button id="leave-play">返回编辑</button>
-      </div>
-      <section id="edge-stop-panel" hidden aria-label="命中的连线断点">
-        <div><strong>连线断点</strong> <span id="break-hit-name"></span> <button id="break-release" type="button">放行这笔</button></div>
-        <details id="break-inspect"><summary>查看传递的数据</summary><pre id="break-payload"></pre></details>
-      </section>
-      <div id="canvas" class="canvas" tabindex="0" role="region" aria-label="可编辑画布，可以拖动节点或从端口拉线">
-        <svg id="wires" aria-label="流程连线"><g id="wire-world"><g id="lines"></g><g id="drafts"></g></g></svg>
-        <canvas id="particle-layer" aria-hidden="true" hidden></canvas>
-        <canvas id="arc-layer" aria-hidden="true" hidden></canvas>
-        <div id="node-world"></div>
-        <svg id="play-surface" aria-hidden="true" hidden><g id="play-world"></g></svg>
-        <svg id="handle-surface" aria-hidden="true"></svg>
-        <canvas id="hand-layer" aria-hidden="true" hidden></canvas>
-        <div id="edit-tools" class="edit-tools" role="toolbar" aria-label="选中对象操作" hidden>
-          <button type="button" id="subflow-shortcut" data-action="open-child" hidden>打开子流程 ↗</button>
-          <button type="button" id="edge-break" data-action="break" hidden>连线断点</button>
-          <strong id="selection-name"></strong>
-          <button data-action="source">改起点</button><button data-action="target">改终点</button>
-          <button data-action="bend">加转向点</button><button data-action="split">插节点</button>
-          <button data-action="copy">复制节点</button><button data-action="detach">断开连线</button>
-          <button data-action="delete" class="danger">删除</button>
-          <button data-action="clear" aria-label="取消选择或改接">×</button>
+        <nav class="run-nav" aria-label="左栏内容">
+          <button id="tab-chat" aria-pressed="true">对话</button>
+          <button id="tab-history" aria-pressed="false">历史记录</button>
+        </nav>
+        <div id="archive-sidebar" class="archive-sidebar" hidden>
+          <div class="archive-modes" role="group" aria-label="历史查看方式">
+            <button id="archive-single" aria-pressed="true">单次回放</button>
+            <button id="archive-compare" aria-pressed="false">点选两条对比</button>
+          </div>
+          <div id="archive-browse">
+            <label for="archive-search">
+              查找记录
+              <span id="archive-count"></span>
+            </label>
+            <input type="search" id="archive-search" placeholder="订单号、金额或处理结果" />
+            <div id="archive-list" aria-label="模拟记录"></div>
+          </div>
         </div>
-        <div class="board-hint" id="board-hint"><span class="pulse-dot"></span><span id="hint-text"></span></div>
-        <span id="wire-feedback" hidden></span>
-        <div id="drop-menu" role="group" aria-label="在空白处续接节点" hidden>
-          <label>在此续接<select id="drop-type" aria-label="续接节点类型"></select></label>
-          <button id="drop-create">创建并连接</button><button id="drop-cancel" aria-label="取消续接">×</button>
+        <div id="compare-tray" hidden>
+          <span id="compare-hint" role="status"></span>
+          <button id="clear-picks" type="button">清空选择</button>
         </div>
-        <div class="tool-dock" role="toolbar" aria-label="画布工具">
-          <button class="tool active" id="tool-select" title="移动节点" aria-label="移动节点" aria-pressed="true"><i data-icon="cursor"></i></button>
-          <button class="tool" id="tool-multi" title="多选：点选对象或拖框，再删除" aria-label="多选或框选" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="4 3"/></svg></button>
-          <button class="tool" id="tool-pan" title="平移画布" aria-label="平移画布" aria-pressed="false"><i data-icon="hand"></i></button>
-          <button class="tool" id="tool-cut" title="划线剪断连接" aria-label="划线剪断连接" aria-pressed="false"><i data-icon="scissors"></i></button>
-          <span class="divider"></span>
-          <button class="tool" id="undo" title="撤销（⌘/Ctrl Z）" aria-label="撤销" disabled><i data-icon="undo"></i></button>
-          <button class="tool" id="redo" title="重做（⌘/Ctrl Shift Z）" aria-label="重做" disabled><i data-icon="redo"></i></button>
+        <div id="chat-messages" role="log" aria-label="客服对话">
+          <p id="chat-welcome">
+            选择一条例句，或输入订单号、退款金额和商品情况。发送后可在画布上跟随处理过程。
+          </p>
         </div>
-        <div class="zoom-dock">
-          <button id="zoom-out" class="tool" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
-          <output id="zoom">100%</output>
-          <button id="zoom-in" class="tool" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
-          <span class="divider"></span><button id="fit" class="tool" title="适应画布" aria-label="适应画布"><i data-icon="fit"></i></button>
+        <form id="chat-compose">
+          <div class="chat-samples" aria-label="填入示例">
+            <button type="button" data-refund-sample="evidence">已附凭证</button>
+            <button type="button" data-refund-sample="noEvidence">未附凭证</button>
+            <button type="button" data-refund-sample="auto">小额退款</button>
+            <button type="button" data-refund-sample="progress">查进度</button>
+            <button type="button" data-refund-sample="withdraw">撤销申请</button>
+          </div>
+          <label for="refund-input">客户消息</label>
+          <textarea
+            id="refund-input"
+            rows="3"
+            maxlength="600"
+            required
+            placeholder="输入一条退款请求…"
+          ></textarea>
+          <div class="chat-send">
+            <button type="button" id="rd-start">单步发送</button>
+            <button id="refund-start" type="submit">发送并运行</button>
+          </div>
+        </form>
+      </aside>
+      <section class="board" aria-labelledby="board-title">
+        <div class="boardbar">
+          <div class="board-title">
+            <i data-icon="diagram"></i>
+            <h1 id="board-title">售后咨询流程</h1>
+          </div>
+          <div class="board-meta">
+            <span class="counts" id="counts"></span>
+            <small id="draft-state" role="status" title="草稿自动保存在当前浏览器">本地草稿</small>
+          </div>
+          <button id="open-play" class="play-launch" aria-haspopup="dialog">
+            <i data-icon="spark"></i>
+            画布特效
+          </button>
+          <button id="flow" class="flow-button" aria-pressed="false" title="沿已有连线演示流向">
+            <i data-icon="play"></i>
+            <span>演示流向</span>
+          </button>
         </div>
-      </div>
-      <div class="statusbar"><span class="status-light"></span><span id="status" role="status" aria-live="polite">画布就绪</span><span id="mode-indicator"></span></div>
-    </section>
-    <aside class="inspector" aria-label="交互设置">
-      <section id="refund-inspector" hidden aria-label="退款节点快照">
-        <div class="section-title"><h2>节点快照</h2><span id="rd-state"></span></div>
-        <strong id="rd-name"></strong>
-        <select id="rd-visit" aria-label="本次运行中的步骤记录" hidden></select>
-        <div class="rd-tabs" role="group" aria-label="节点数据"><button id="rd-input" aria-pressed="true">输入</button><button id="rd-output" aria-pressed="false">输出</button></div>
-        <p id="rd-summary" hidden></p>
-        <pre id="rd-data" tabindex="0"></pre>
-        <h3>执行与选路依据</h3><p id="rd-why"></p>
-        <div class="rd-panel-actions"><button id="rd-panel-next" aria-label="节点快照的下一步" hidden>下一步</button><button id="rd-to-canvas">返回画布</button></div>
-      </section>
-      <section id="refund-history" hidden>
-        <div class="section-title"><h2>退款执行记录</h2><select id="refund-speed" aria-label="演示速度"><option value="1.75">慢速</option><option value="1" selected>常速</option><option value=".35">快速</option></select></div>
-        <p class="fx-help">本地订单样本 A2048（268 元）、A1024（86 元）。对话请求的节点快照保存在当前浏览器。</p>
-        <ol id="refund-trace" aria-label="本次退款的执行步骤"></ol>
-      </section>
-      <button id="load-refund" disabled class="wide-button"><i data-icon="diagram"></i>试玩完整退款流程</button>
-      <section id="node-lab" class="node-lab" aria-labelledby="lab-heading">
-        <div class="section-title"><h2 id="lab-heading">节点实验台</h2><i data-icon="diagram"></i></div>
-        <div class="lab-picker"><select id="lab-type" aria-label="选择节点示例"></select><button id="lab-load" title="切换到独立示例，可撤销">载入示例</button></div>
-        <div id="lab-panel" hidden>
-          <div class="lab-meta"><strong id="lab-name"></strong><a id="lab-source" target="_blank" rel="noopener">官方文档 ↗</a></div>
-          <p id="lab-tip"></p><div id="lab-fields"></div>
-          <div class="lab-actions"><button id="lab-run">运行节点</button><button id="lab-special" hidden></button><button id="lab-stop" hidden>停止</button></div>
-          <div id="lab-replies" class="lab-actions"></div>
-          <details id="lab-record"><summary id="lab-result" aria-live="polite">运行记录</summary><ol id="lab-log"></ol></details>
+        <div id="refund-form" hidden>
+          <div class="refund-debugbar" aria-label="退款调试控制">
+            <button type="button" id="refund-stop" hidden>停止</button>
+            <button type="button" id="rd-pause" hidden>暂停</button>
+            <button type="button" id="rd-next" hidden>下一步</button>
+            <button type="button" id="rd-resume" hidden>连续运行</button>
+            <button type="button" id="rd-fork" title="保留 A，在新标签页用同一句话编辑运行 B" hidden>
+              派生新运行 ↗
+            </button>
+            <a id="fork-link" target="_blank" rel="noopener" hidden>打开派生 B ↗</a>
+            <button type="button" id="refund-focus" title="放大所选节点或对话入口">放大节点</button>
+            <span id="rd-status" role="status"></span>
+            <span id="route-slot">
+              <span id="route-control" hidden>
+                <button
+                  type="button"
+                  id="route-toggle"
+                  aria-pressed="false"
+                  aria-describedby="route-count"
+                  title="高亮模拟中实际经过的连线，再点恢复全图"
+                >
+                  运行链路
+                </button>
+                <span id="route-count" hidden></span>
+                <button type="button" id="archive-open" aria-controls="archive-panel">运行历史</button>
+                <span id="archive-notice" role="status" hidden></span>
+              </span>
+            </span>
+          </div>
+          <label class="chat-follow">
+            <input id="refund-follow" type="checkbox" />
+            跟随节点
+          </label>
+          <div id="refund-live" role="status" aria-live="polite"></div>
+          <div id="fork-banner" hidden>
+            <span id="fork-origin"></span>
+            <button type="button" id="fork-checkpoint">查看 A 暂停现场</button>
+          </div>
+          <div id="refund-choices" hidden></div>
         </div>
-      </section>
-      <section>
-        <div class="section-title"><h2>交互模式</h2><span class="subtle-icon"><i data-icon="sliders"></i></span></div>
-        <div class="modes" role="group" aria-label="切换对比模式">
-          <button data-mode="spring" aria-pressed="true"><i data-icon="wave"></i><span>软线回弹</span><b></b></button>
-          <button data-mode="snap" aria-pressed="false"><i data-icon="magnet"></i><span>端口吸附</span><b></b></button>
-          <button data-mode="insert" aria-pressed="false"><i data-icon="splice"></i><span>拖入插节点</span><b></b></button>
+        <div id="studio-home">
+          <section id="studio-panel" aria-label="工作流工具" hidden>
+            <div class="studio-heading">
+              <select id="studio-picker" aria-label="切换工作流工具"></select>
+              <span id="studio-help"></span>
+              <a id="studio-source" target="_blank" rel="noopener">原作 ↗</a>
+              <button id="studio-close" aria-label="收起工作流工具">收起</button>
+            </div>
+            <div id="studio-controls"></div>
+            <div id="studio-content"></div>
+            <output id="studio-status" aria-live="polite"></output>
+          </section>
         </div>
-      </section>
-      <section class="fx-panel">
-        <div class="section-title"><h2>连线特效</h2><span class="fx-sign" aria-hidden="true">✦</span></div>
-        <div class="segments" id="fx-styles" role="group" aria-label="常态连线特效">
-          <button data-fx="off" aria-pressed="false">原线</button><button data-fx="particles" aria-pressed="false">星尘</button><button data-fx="crystal" aria-pressed="false">晶体粒子</button><button data-fx="comet" aria-pressed="true">彗尾</button>
+        <div id="child-crumb" hidden>
+          <div class="child-pathbar">
+            <button id="child-back">‹ 返回上层画布</button>
+            <strong id="child-path"></strong>
+          </div>
+          <div class="child-versionbar">
+            <span id="child-release-state"></span>
+            <button id="child-versions">版本记录</button>
+            <button id="child-runs">运行记录</button>
+            <button id="child-publish">发布版本</button>
+          </div>
         </div>
-        <label class="field"><span class="field-label">流动速度<output id="fx-rate">1×</output></span><input id="fx-speed" type="range" min=".25" max="2" step=".25" value="1" aria-label="流动速度"></label>
-        <label class="hand-toggle arc-heading">叠加交互电弧<input id="arc-enabled" type="checkbox" checked></label>
-        <div id="arc-options">
-          <div class="arc-tuning"><label class="field"><span class="field-label">电流强度<output id="arc-strength-value">100%</output></span><input id="arc-strength" type="range" min="0" max="200" step="5" value="100" aria-label="电流强度"></label>
-          <label class="field"><span class="field-label">主分叉数<output id="arc-branches-value">4 条</output></span><input id="arc-branches" type="range" min="0" max="8" step="1" value="4" aria-label="主分叉数"></label></div>
-          <label class="hand-toggle">改接时放到空白处断开<input id="arc-drop" type="checkbox"></label>
-          <p class="fx-help">点线可单次放电，拖节点或线端时持续放电。调节滑杆会在选中的线或示例线上预览。</p>
+        <div id="play-strip" class="play-strip" hidden>
+          <strong id="play-title"></strong>
+          <span id="play-instruction"></span>
+          <button id="play-sound" aria-pressed="true" hidden>声音开</button>
+          <button id="leave-play">返回编辑</button>
         </div>
-        <label class="hand-toggle">端口握手<input id="handshake" type="checkbox" checked></label>
-        <p class="fx-help">拉线靠近兼容端口，两只手握住后松手连接。</p>
-      </section>
-      <section class="parameters">
-        <div class="section-title"><h2>手感调节</h2><label class="switch-label"><span id="enabled-label">效果开</span><input id="enabled" type="checkbox" checked aria-label="启用当前模式效果"><span class="switch"></span></label></div>
-        <div id="settings"></div>
-      </section>
-      <section class="try-section">
-        <div class="section-title"><h2>试一试</h2><i class="hint-arrow" data-icon="pointer"></i></div>
-        <p id="instruction"></p><p class="fx-help">点选或右键节点、连线可编辑。Delete 删除，Esc 取消。</p>
-        <label class="node-choice">新节点<select id="add-type" aria-label="新节点类型"><option value="ask">追问订单号</option><option value="message">客户消息</option><option value="intent">意图识别</option><option value="knowledge">知识检索</option><option value="order">订单查询</option><option value="reply">生成回复</option></select></label>
-        <button id="add" class="wide-button"><i data-icon="plus"></i>添加游离节点</button>
-      </section>
-      <div class="inspector-foot">
-        <button id="reset" class="reset"><i data-icon="reset"></i>还原示例画布</button>
-        <a href="../model-ui/" title="打开大模型工作流编辑器">Model UI <i data-icon="external"></i></a>
-      </div>
-    </aside>
-    <section id="archive-panel" hidden aria-labelledby="archive-title">
-      <header class="archive-head"><h2 id="archive-title">流程回放</h2><button id="archive-close" type="button">返回实时画布</button></header>
-      <div id="studio-history-home"></div>
-      <p id="archive-empty" role="status">正在读取本地记录…</p>
-      <div id="archive-work" hidden>
-        <div id="archive-run-labels"></div>
-        <div id="comparison-stop" hidden>
-          <label>同步回放停在 <select id="comparison-mode"><option value="route">首个选路分歧</option><option value="output">首个输出变化</option></select></label>
-          <details id="comparison-fields" hidden><summary id="comparison-field-label">关注全部字段</summary><div id="comparison-field-list"></div></details>
-        </div>
-      <section class="archive-preview" aria-label="历史链路画布">
-        <div class="archive-graphbar"><span><select id="archive-scope" aria-label="选择要回看的流程"></select> <button id="archive-parent" hidden>返回上层</button> <small id="archive-sub-version"></small></span><div><button id="archive-minus" aria-label="缩小历史画布">−</button><button id="archive-fit">全图</button><button id="archive-plus" aria-label="放大历史画布">＋</button></div></div>
-        <div id="archive-replay" hidden aria-label="历史回放控制"><button id="replay-reset">从头</button><button id="replay-prev">上一步</button><button id="replay-play">同步播放</button><button id="replay-next">下一步</button><output id="replay-position" aria-live="polite"></output></div>
-        <div class="archive-plot"><svg id="archive-svg" aria-label="历史运行路径"></svg></div>
-        <div id="archive-legend" aria-label="路径图例"></div>
-        <div class="archive-finding"><strong id="archive-finding"></strong><button id="archive-locate" hidden>定位分歧</button></div>
-        <div id="archive-detail" aria-live="polite"></div>
-        <section id="archive-fields" hidden aria-label="历史节点快照">
-          <div class="diff-toolbar"><strong id="diff-title"></strong><select id="diff-visit" aria-label="选择节点执行步骤" hidden></select><button id="diff-input" aria-pressed="true">输入</button><button id="diff-output" aria-pressed="false">输出</button><small id="diff-count"></small></div>
-          <div class="diff-scroll"><table id="diff-table"><thead><tr><th>字段</th><th scope="col">运行 A</th><th scope="col">运行 B</th></tr></thead><tbody id="diff-body"></tbody></table></div>
+        <section id="edge-stop-panel" hidden aria-label="命中的连线断点">
+          <div>
+            <strong>连线断点</strong>
+            <span id="break-hit-name"></span>
+            <button id="break-release" type="button">放行这笔</button>
+          </div>
+          <details id="break-inspect">
+            <summary>查看传递的数据</summary>
+            <pre id="break-payload"></pre>
+          </details>
         </section>
+        <div
+          id="canvas"
+          class="canvas"
+          tabindex="0"
+          role="region"
+          aria-label="可编辑画布，可以拖动节点或从端口拉线"
+        >
+          <svg id="wires" aria-label="流程连线">
+            <g id="wire-world">
+              <g id="lines"></g>
+              <g id="drafts"></g>
+            </g>
+          </svg>
+          <canvas id="particle-layer" aria-hidden="true" hidden></canvas>
+          <canvas id="arc-layer" aria-hidden="true" hidden></canvas>
+          <div id="node-world"></div>
+          <svg id="play-surface" aria-hidden="true" hidden><g id="play-world"></g></svg>
+          <svg id="handle-surface" aria-hidden="true"></svg>
+          <canvas id="hand-layer" aria-hidden="true" hidden></canvas>
+          <div id="edit-tools" class="edit-tools" role="toolbar" aria-label="选中对象操作" hidden>
+            <button type="button" id="subflow-shortcut" data-action="open-child" hidden>打开子流程 ↗</button>
+            <button type="button" id="edge-break" data-action="break" hidden>连线断点</button>
+            <strong id="selection-name"></strong>
+            <button data-action="source">改起点</button>
+            <button data-action="target">改终点</button>
+            <button data-action="bend">加转向点</button>
+            <button data-action="split">插节点</button>
+            <button data-action="copy">复制节点</button>
+            <button data-action="detach">断开连线</button>
+            <button data-action="delete" class="danger">删除</button>
+            <button data-action="clear" aria-label="取消选择或改接">×</button>
+          </div>
+          <div class="board-hint" id="board-hint">
+            <span class="pulse-dot"></span>
+            <span id="hint-text"></span>
+          </div>
+          <span id="wire-feedback" hidden></span>
+          <div id="drop-menu" role="group" aria-label="在空白处续接节点" hidden>
+            <label>
+              在此续接
+              <select id="drop-type" aria-label="续接节点类型"></select>
+            </label>
+            <button id="drop-create">创建并连接</button>
+            <button id="drop-cancel" aria-label="取消续接">×</button>
+          </div>
+          <div class="tool-dock" role="toolbar" aria-label="画布工具">
+            <button
+              class="tool active"
+              id="tool-select"
+              title="移动节点"
+              aria-label="移动节点"
+              aria-pressed="true"
+            >
+              <i data-icon="cursor"></i>
+            </button>
+            <button
+              class="tool"
+              id="tool-multi"
+              title="多选：点选对象或拖框，再删除"
+              aria-label="多选或框选"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="4 3" />
+              </svg>
+            </button>
+            <button class="tool" id="tool-pan" title="平移画布" aria-label="平移画布" aria-pressed="false">
+              <i data-icon="hand"></i>
+            </button>
+            <button
+              class="tool"
+              id="tool-cut"
+              title="划线剪断连接"
+              aria-label="划线剪断连接"
+              aria-pressed="false"
+            >
+              <i data-icon="scissors"></i>
+            </button>
+            <span class="divider"></span>
+            <button class="tool" id="undo" title="撤销（⌘/Ctrl Z）" aria-label="撤销" disabled>
+              <i data-icon="undo"></i>
+            </button>
+            <button class="tool" id="redo" title="重做（⌘/Ctrl Shift Z）" aria-label="重做" disabled>
+              <i data-icon="redo"></i>
+            </button>
+          </div>
+          <div class="zoom-dock">
+            <button id="zoom-out" class="tool" title="缩小" aria-label="缩小">
+              <i data-icon="minus"></i>
+            </button>
+            <output id="zoom">100%</output>
+            <button id="zoom-in" class="tool" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+            <span class="divider"></span>
+            <button id="fit" class="tool" title="适应画布" aria-label="适应画布">
+              <i data-icon="fit"></i>
+            </button>
+          </div>
+        </div>
+        <div class="statusbar">
+          <span class="status-light"></span>
+          <span id="status" role="status" aria-live="polite">画布就绪</span>
+          <span id="mode-indicator"></span>
+        </div>
       </section>
-      </div>
-    </section>
-  </main>
-  <dialog id="break-dialog" aria-labelledby="break-heading">
-    <header class="dialog-head"><h2 id="break-heading">连线断点</h2><button id="break-close" class="icon-button" aria-label="关闭断点设置">×</button></header>
-    <form id="break-form">
-      <strong id="break-title"></strong>
-      <label>暂停时机 <select id="break-mode"><option value="always">每次经过</option><option value="condition">满足条件时</option></select></label>
-      <div id="break-condition">
-        <label>字段 <input id="break-field" list="break-field-examples" placeholder="amount"></label>
-        <datalist id="break-field-examples"><option value="amount"></option><option value="order"></option><option value="decision"></option><option value="evidenceDeclared"></option></datalist>
-        <select id="break-op" aria-label="比较方式"><option value="gte">≥</option><option value="gt">大于</option><option value="lte">≤</option><option value="lt">小于</option><option value="eq">等于</option><option value="ne">不等于</option><option value="exists">字段存在</option></select>
-        <input id="break-value" aria-label="比较值" placeholder="100">
-      </div>
-      <p id="break-error" role="status"></p><footer><button type="button" id="break-remove" hidden>移除断点</button><button type="submit">保存断点</button></footer>
-    </form>
-  </dialog>
-  <dialog id="release-dialog" aria-labelledby="release-heading">
-    <header class="dialog-head"><h2 id="release-heading">发布预览</h2><button class="icon-button" id="release-close" aria-label="关闭发布预览">×</button></header>
-    <div id="release-modes" role="group" aria-label="样本预览方式"><button id="release-one" aria-pressed="true">单笔预览</button><button id="release-all" aria-pressed="false">对比全部样本</button></div>
-    <div class="release-content" id="release-single">
-      <label for="release-sample">退款样本</label>
-      <select id="release-sample"></select>
-      <label for="release-input">客户原话</label>
-      <textarea id="release-input" rows="2" maxlength="600"></textarea>
-      <button type="button" id="release-run">运行样本</button>
-      <section id="release-result" aria-live="polite"><strong id="release-status"></strong>
-        <p id="release-reply" hidden></p><div id="release-problems"></div>
+      <aside class="inspector" aria-label="交互设置">
+        <section id="refund-inspector" hidden aria-label="退款节点快照">
+          <div class="section-title">
+            <h2>节点快照</h2>
+            <span id="rd-state"></span>
+          </div>
+          <strong id="rd-name"></strong>
+          <select id="rd-visit" aria-label="本次运行中的步骤记录" hidden></select>
+          <div class="rd-tabs" role="group" aria-label="节点数据">
+            <button id="rd-input" aria-pressed="true">输入</button>
+            <button id="rd-output" aria-pressed="false">输出</button>
+          </div>
+          <p id="rd-summary" hidden></p>
+          <pre id="rd-data" tabindex="0"></pre>
+          <h3>执行与选路依据</h3>
+          <p id="rd-why"></p>
+          <div class="rd-panel-actions">
+            <button id="rd-panel-next" aria-label="节点快照的下一步" hidden>下一步</button>
+            <button id="rd-to-canvas">返回画布</button>
+          </div>
+        </section>
+        <section id="refund-history" hidden>
+          <div class="section-title">
+            <h2>退款执行记录</h2>
+            <select id="refund-speed" aria-label="演示速度">
+              <option value="1.75">慢速</option>
+              <option value="1" selected>常速</option>
+              <option value=".35">快速</option>
+            </select>
+          </div>
+          <p class="fx-help">
+            本地订单样本 A2048（268 元）、A1024（86 元）。对话请求的节点快照保存在当前浏览器。
+          </p>
+          <ol id="refund-trace" aria-label="本次退款的执行步骤"></ol>
+        </section>
+        <button id="load-refund" disabled class="wide-button">
+          <i data-icon="diagram"></i>
+          试玩完整退款流程
+        </button>
+        <section id="node-lab" class="node-lab" aria-labelledby="lab-heading">
+          <div class="section-title">
+            <h2 id="lab-heading">节点实验台</h2>
+            <i data-icon="diagram"></i>
+          </div>
+          <div class="lab-picker">
+            <select id="lab-type" aria-label="选择节点示例"></select>
+            <button id="lab-load" title="切换到独立示例，可撤销">载入示例</button>
+          </div>
+          <div id="lab-panel" hidden>
+            <div class="lab-meta">
+              <strong id="lab-name"></strong>
+              <a id="lab-source" target="_blank" rel="noopener">官方文档 ↗</a>
+            </div>
+            <p id="lab-tip"></p>
+            <div id="lab-fields"></div>
+            <div class="lab-actions">
+              <button id="lab-run">运行节点</button>
+              <button id="lab-special" hidden></button>
+              <button id="lab-stop" hidden>停止</button>
+            </div>
+            <div id="lab-replies" class="lab-actions"></div>
+            <details id="lab-record">
+              <summary id="lab-result" aria-live="polite">运行记录</summary>
+              <ol id="lab-log"></ol>
+            </details>
+          </div>
+        </section>
+        <section>
+          <div class="section-title">
+            <h2>交互模式</h2>
+            <span class="subtle-icon"><i data-icon="sliders"></i></span>
+          </div>
+          <div class="modes" role="group" aria-label="切换对比模式">
+            <button data-mode="spring" aria-pressed="true">
+              <i data-icon="wave"></i>
+              <span>软线回弹</span>
+              <b></b>
+            </button>
+            <button data-mode="snap" aria-pressed="false">
+              <i data-icon="magnet"></i>
+              <span>端口吸附</span>
+              <b></b>
+            </button>
+            <button data-mode="insert" aria-pressed="false">
+              <i data-icon="splice"></i>
+              <span>拖入插节点</span>
+              <b></b>
+            </button>
+          </div>
+        </section>
+        <section class="fx-panel">
+          <div class="section-title">
+            <h2>连线特效</h2>
+            <span class="fx-sign" aria-hidden="true">✦</span>
+          </div>
+          <div class="segments" id="fx-styles" role="group" aria-label="常态连线特效">
+            <button data-fx="off" aria-pressed="false">原线</button>
+            <button data-fx="particles" aria-pressed="false">星尘</button>
+            <button data-fx="crystal" aria-pressed="false">晶体粒子</button>
+            <button data-fx="comet" aria-pressed="true">彗尾</button>
+          </div>
+          <label class="field">
+            <span class="field-label">
+              流动速度
+              <output id="fx-rate">1×</output>
+            </span>
+            <input id="fx-speed" type="range" min=".25" max="2" step=".25" value="1" aria-label="流动速度" />
+          </label>
+          <label class="hand-toggle arc-heading">
+            叠加交互电弧
+            <input id="arc-enabled" type="checkbox" checked />
+          </label>
+          <div id="arc-options">
+            <div class="arc-tuning">
+              <label class="field">
+                <span class="field-label">
+                  电流强度
+                  <output id="arc-strength-value">100%</output>
+                </span>
+                <input
+                  id="arc-strength"
+                  type="range"
+                  min="0"
+                  max="200"
+                  step="5"
+                  value="100"
+                  aria-label="电流强度"
+                />
+              </label>
+              <label class="field">
+                <span class="field-label">
+                  主分叉数
+                  <output id="arc-branches-value">4 条</output>
+                </span>
+                <input
+                  id="arc-branches"
+                  type="range"
+                  min="0"
+                  max="8"
+                  step="1"
+                  value="4"
+                  aria-label="主分叉数"
+                />
+              </label>
+            </div>
+            <label class="hand-toggle">
+              改接时放到空白处断开
+              <input id="arc-drop" type="checkbox" />
+            </label>
+            <p class="fx-help">
+              点线可单次放电，拖节点或线端时持续放电。调节滑杆会在选中的线或示例线上预览。
+            </p>
+          </div>
+          <label class="hand-toggle">
+            端口握手
+            <input id="handshake" type="checkbox" checked />
+          </label>
+          <p class="fx-help">拉线靠近兼容端口，两只手握住后松手连接。</p>
+        </section>
+        <section class="parameters">
+          <div class="section-title">
+            <h2>手感调节</h2>
+            <label class="switch-label">
+              <span id="enabled-label">效果开</span>
+              <input id="enabled" type="checkbox" checked aria-label="启用当前模式效果" />
+              <span class="switch"></span>
+            </label>
+          </div>
+          <div id="settings"></div>
+        </section>
+        <section class="try-section">
+          <div class="section-title">
+            <h2>试一试</h2>
+            <i class="hint-arrow" data-icon="pointer"></i>
+          </div>
+          <p id="instruction"></p>
+          <p class="fx-help">点选或右键节点、连线可编辑。Delete 删除，Esc 取消。</p>
+          <label class="node-choice">
+            新节点
+            <select id="add-type" aria-label="新节点类型">
+              <option value="ask">追问订单号</option>
+              <option value="message">客户消息</option>
+              <option value="intent">意图识别</option>
+              <option value="knowledge">知识检索</option>
+              <option value="order">订单查询</option>
+              <option value="reply">生成回复</option>
+            </select>
+          </label>
+          <button id="add" class="wide-button">
+            <i data-icon="plus"></i>
+            添加游离节点
+          </button>
+        </section>
+        <div class="inspector-foot">
+          <button id="reset" class="reset">
+            <i data-icon="reset"></i>
+            还原示例画布
+          </button>
+          <a href="../model-ui/" title="打开大模型工作流编辑器">
+            Model UI
+            <i data-icon="external"></i>
+          </a>
+        </div>
+      </aside>
+      <section id="archive-panel" hidden aria-labelledby="archive-title">
+        <header class="archive-head">
+          <h2 id="archive-title">流程回放</h2>
+          <button id="archive-close" type="button">返回实时画布</button>
+        </header>
+        <div id="studio-history-home"></div>
+        <p id="archive-empty" role="status">正在读取本地记录…</p>
+        <div id="archive-work" hidden>
+          <div id="archive-run-labels"></div>
+          <div id="comparison-stop" hidden>
+            <label>
+              同步回放停在
+              <select id="comparison-mode">
+                <option value="route">首个选路分歧</option>
+                <option value="output">首个输出变化</option>
+              </select>
+            </label>
+            <details id="comparison-fields" hidden>
+              <summary id="comparison-field-label">关注全部字段</summary>
+              <div id="comparison-field-list"></div>
+            </details>
+          </div>
+          <section class="archive-preview" aria-label="历史链路画布">
+            <div class="archive-graphbar">
+              <span>
+                <select id="archive-scope" aria-label="选择要回看的流程"></select>
+                <button id="archive-parent" hidden>返回上层</button>
+                <small id="archive-sub-version"></small>
+              </span>
+              <div>
+                <button id="archive-minus" aria-label="缩小历史画布">−</button>
+                <button id="archive-fit">全图</button>
+                <button id="archive-plus" aria-label="放大历史画布">＋</button>
+              </div>
+            </div>
+            <div id="archive-replay" hidden aria-label="历史回放控制">
+              <button id="replay-reset">从头</button>
+              <button id="replay-prev">上一步</button>
+              <button id="replay-play">同步播放</button>
+              <button id="replay-next">下一步</button>
+              <output id="replay-position" aria-live="polite"></output>
+            </div>
+            <div class="archive-plot"><svg id="archive-svg" aria-label="历史运行路径"></svg></div>
+            <div id="archive-legend" aria-label="路径图例"></div>
+            <div class="archive-finding">
+              <strong id="archive-finding"></strong>
+              <button id="archive-locate" hidden>定位分歧</button>
+            </div>
+            <div id="archive-detail" aria-live="polite"></div>
+            <section id="archive-fields" hidden aria-label="历史节点快照">
+              <div class="diff-toolbar">
+                <strong id="diff-title"></strong>
+                <select id="diff-visit" aria-label="选择节点执行步骤" hidden></select>
+                <button id="diff-input" aria-pressed="true">输入</button>
+                <button id="diff-output" aria-pressed="false">输出</button>
+                <small id="diff-count"></small>
+              </div>
+              <div class="diff-scroll">
+                <table id="diff-table">
+                  <thead>
+                    <tr>
+                      <th>字段</th>
+                      <th scope="col">运行 A</th>
+                      <th scope="col">运行 B</th>
+                    </tr>
+                  </thead>
+                  <tbody id="diff-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+        </div>
       </section>
-    </div>
-    <section id="release-batch" hidden aria-label="全部样本对比">
-      <div class="batch-summary"><strong id="batch-status" role="status"></strong><button id="batch-rerun">重新对比</button></div>
-      <p id="batch-note" hidden></p><div id="batch-rows"></div>
-    </section>
-    <footer><button id="release-edit">返回编辑</button><button id="release-confirm" disabled>确认发布</button></footer>
-  </dialog>
-  <dialog id="subflow-dialog" aria-labelledby="subflow-heading">
-    <header class="dialog-head"><h2 id="subflow-heading">子流程</h2><button id="subflow-close" class="icon-button" aria-label="关闭子流程详情">×</button></header>
-    <div class="subflow-tabs" role="group" aria-label="子流程详情"><button id="subflow-runs-tab">运行记录</button><button id="subflow-versions-tab">发布版本</button></div>
-    <div class="subflow-details">
-      <div class="subflow-choices"><label for="subflow-pick" id="subflow-pick-label">选择调用</label><select id="subflow-pick"></select></div>
-      <p id="subflow-info" aria-live="polite"></p>
-      <div id="subflow-view" hidden>
-        <div id="subflow-map-tools" aria-label="内部画布缩放"><button id="subflow-minus" aria-label="缩小内部画布">−</button><button id="subflow-fit">全图</button><button id="subflow-plus" aria-label="放大内部画布">＋</button></div>
-        <svg id="subflow-svg" aria-label="子流程内部节点与连线"></svg>
-        <div id="subflow-steps"></div>
-        <details id="subflow-data"><summary>输入、输出与选路原因</summary><div id="subflow-values"></div></details>
+    </main>
+    <dialog id="break-dialog" aria-labelledby="break-heading">
+      <header class="dialog-head">
+        <h2 id="break-heading">连线断点</h2>
+        <button id="break-close" class="icon-button" aria-label="关闭断点设置">×</button>
+      </header>
+      <form id="break-form">
+        <strong id="break-title"></strong>
+        <label>
+          暂停时机
+          <select id="break-mode">
+            <option value="always">每次经过</option>
+            <option value="condition">满足条件时</option>
+          </select>
+        </label>
+        <div id="break-condition">
+          <label>
+            字段
+            <input id="break-field" list="break-field-examples" placeholder="amount" />
+          </label>
+          <datalist id="break-field-examples">
+            <option value="amount"></option>
+            <option value="order"></option>
+            <option value="decision"></option>
+            <option value="evidenceDeclared"></option>
+          </datalist>
+          <select id="break-op" aria-label="比较方式">
+            <option value="gte">≥</option>
+            <option value="gt">大于</option>
+            <option value="lte">≤</option>
+            <option value="lt">小于</option>
+            <option value="eq">等于</option>
+            <option value="ne">不等于</option>
+            <option value="exists">字段存在</option>
+          </select>
+          <input id="break-value" aria-label="比较值" placeholder="100" />
+        </div>
+        <p id="break-error" role="status"></p>
+        <footer>
+          <button type="button" id="break-remove" hidden>移除断点</button>
+          <button type="submit">保存断点</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="release-dialog" aria-labelledby="release-heading">
+      <header class="dialog-head">
+        <h2 id="release-heading">发布预览</h2>
+        <button class="icon-button" id="release-close" aria-label="关闭发布预览">×</button>
+      </header>
+      <div id="release-modes" role="group" aria-label="样本预览方式">
+        <button id="release-one" aria-pressed="true">单笔预览</button>
+        <button id="release-all" aria-pressed="false">对比全部样本</button>
       </div>
-      <div id="sub-break-info" hidden><strong id="sub-break-label"></strong><pre id="sub-break-data"></pre><button id="sub-break-release" type="button">放行这笔</button></div>
-      <div class="subflow-actions"><button id="subflow-replay" hidden>在历史画布回放</button><button id="subflow-live-pause" hidden>暂停</button><button id="subflow-live-step" hidden>下一步</button><button id="subflow-live-fork" hidden>派生新运行 ↗</button></div>
-    </div>
-  </dialog>
-  <dialog id="play-dialog" aria-labelledby="play-heading">
-    <div class="dialog-head"><h2 id="play-heading">选择画布工具</h2><button id="close-play" class="icon-button" aria-label="关闭玩法库"><i data-icon="close"></i></button></div>
-    <div class="tool-tabs" role="tablist" aria-label="工具分类">
-      <button id="studio-tab" role="tab" aria-selected="true" aria-controls="studio-cards">工作流工具</button>
-      <button id="games-tab" role="tab" aria-selected="false" aria-controls="games-panel" tabindex="-1">画布特效</button>
-    </div>
-    <div id="studio-cards" role="tabpanel" aria-labelledby="studio-tab"></div>
-    <div id="games-panel" role="tabpanel" aria-labelledby="games-tab" hidden>
-    <div id="play-cards" class="play-cards"></div>
-    <div class="layout-actions"><h3>整理节点</h3><button data-layout="flow"><i data-icon="diagram"></i>分层排布</button><button data-layout="orbit"><i data-icon="orbit"></i>环形排布</button><small>可撤销</small></div>
-    </div>
-  </dialog>
-  <dialog id="project-dialog" aria-labelledby="project-title">
-    <div class="dialog-head"><div><small>Wirelab</small><h2 id="project-title">开源项目对照</h2></div><button id="close-projects" class="icon-button" aria-label="关闭项目对照"><i data-icon="close"></i></button></div>
-    <div class="project-list" id="project-list"></div>
-    <p class="license-link"><a href="./vendor/NOTICE.txt" target="_blank" rel="noopener">本地组件版本与源码说明</a></p>
-  </dialog>
-</body>
+      <div class="release-content" id="release-single">
+        <label for="release-sample">退款样本</label>
+        <select id="release-sample"></select>
+        <label for="release-input">客户原话</label>
+        <textarea id="release-input" rows="2" maxlength="600"></textarea>
+        <button type="button" id="release-run">运行样本</button>
+        <section id="release-result" aria-live="polite">
+          <strong id="release-status"></strong>
+          <p id="release-reply" hidden></p>
+          <div id="release-problems"></div>
+        </section>
+      </div>
+      <section id="release-batch" hidden aria-label="全部样本对比">
+        <div class="batch-summary">
+          <strong id="batch-status" role="status"></strong>
+          <button id="batch-rerun">重新对比</button>
+        </div>
+        <p id="batch-note" hidden></p>
+        <div id="batch-rows"></div>
+      </section>
+      <footer>
+        <button id="release-edit">返回编辑</button>
+        <button id="release-confirm" disabled>确认发布</button>
+      </footer>
+    </dialog>
+    <dialog id="subflow-dialog" aria-labelledby="subflow-heading">
+      <header class="dialog-head">
+        <h2 id="subflow-heading">子流程</h2>
+        <button id="subflow-close" class="icon-button" aria-label="关闭子流程详情">×</button>
+      </header>
+      <div class="subflow-tabs" role="group" aria-label="子流程详情">
+        <button id="subflow-runs-tab">运行记录</button>
+        <button id="subflow-versions-tab">发布版本</button>
+      </div>
+      <div class="subflow-details">
+        <div class="subflow-choices">
+          <label for="subflow-pick" id="subflow-pick-label">选择调用</label>
+          <select id="subflow-pick"></select>
+        </div>
+        <p id="subflow-info" aria-live="polite"></p>
+        <div id="subflow-view" hidden>
+          <div id="subflow-map-tools" aria-label="内部画布缩放">
+            <button id="subflow-minus" aria-label="缩小内部画布">−</button>
+            <button id="subflow-fit">全图</button>
+            <button id="subflow-plus" aria-label="放大内部画布">＋</button>
+          </div>
+          <svg id="subflow-svg" aria-label="子流程内部节点与连线"></svg>
+          <div id="subflow-steps"></div>
+          <details id="subflow-data">
+            <summary>输入、输出与选路原因</summary>
+            <div id="subflow-values"></div>
+          </details>
+        </div>
+        <div id="sub-break-info" hidden>
+          <strong id="sub-break-label"></strong>
+          <pre id="sub-break-data"></pre>
+          <button id="sub-break-release" type="button">放行这笔</button>
+        </div>
+        <div class="subflow-actions">
+          <button id="subflow-replay" hidden>在历史画布回放</button>
+          <button id="subflow-live-pause" hidden>暂停</button>
+          <button id="subflow-live-step" hidden>下一步</button>
+          <button id="subflow-live-fork" hidden>派生新运行 ↗</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="play-dialog" aria-labelledby="play-heading">
+      <div class="dialog-head">
+        <h2 id="play-heading">选择画布工具</h2>
+        <button id="close-play" class="icon-button" aria-label="关闭玩法库"><i data-icon="close"></i></button>
+      </div>
+      <div class="tool-tabs" role="tablist" aria-label="工具分类">
+        <button id="studio-tab" role="tab" aria-selected="true" aria-controls="studio-cards">
+          工作流工具
+        </button>
+        <button id="games-tab" role="tab" aria-selected="false" aria-controls="games-panel" tabindex="-1">
+          画布特效
+        </button>
+      </div>
+      <div id="studio-cards" role="tabpanel" aria-labelledby="studio-tab"></div>
+      <div id="games-panel" role="tabpanel" aria-labelledby="games-tab" hidden>
+        <div id="play-cards" class="play-cards"></div>
+        <div class="layout-actions">
+          <h3>整理节点</h3>
+          <button data-layout="flow">
+            <i data-icon="diagram"></i>
+            分层排布
+          </button>
+          <button data-layout="orbit">
+            <i data-icon="orbit"></i>
+            环形排布
+          </button>
+          <small>可撤销</small>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="project-dialog" aria-labelledby="project-title">
+      <div class="dialog-head">
+        <div>
+          <small>Wirelab</small>
+          <h2 id="project-title">开源项目对照</h2>
+        </div>
+        <button id="close-projects" class="icon-button" aria-label="关闭项目对照">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div class="project-list" id="project-list"></div>
+      <p class="license-link">
+        <a href="./vendor/NOTICE.txt" target="_blank" rel="noopener">本地组件版本与源码说明</a>
+      </p>
+    </dialog>
+  </body>
 </html>

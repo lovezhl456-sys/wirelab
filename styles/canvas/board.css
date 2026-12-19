@@ -1,0 +1,445 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 286px;
+  height: calc(100dvh - 65px);
+  min-height: 570px;
+}
+
+.board {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.boardbar {
+  height: 63px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+
+.board-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.board-title > i {
+  color: var(--accent);
+}
+
+.counts {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  color: var(--dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.flow-button {
+  margin-left: auto;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.flow-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.flow-button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.canvas {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  overflow: hidden;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.25px);
+  background-size: 21px 21px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.canvas[data-tool='pan'] {
+  cursor: grab;
+}
+
+.canvas.drag-pan {
+  cursor: grabbing;
+}
+
+.canvas[data-tool='cut'] {
+  cursor: crosshair;
+}
+
+#wires,
+#node-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#node-world {
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.edge .body,
+.edge .light,
+.edge .hover-flow,
+.edge .hit {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.edge .body {
+  stroke: var(--wire);
+  stroke-width: 2.6;
+  opacity: 0.82;
+}
+
+.edge .light {
+  stroke: var(--wire);
+  stroke-width: 7;
+  opacity: 0.045;
+}
+
+.edge .hit {
+  stroke: transparent;
+  stroke-width: 18;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.edge .hover-flow {
+  stroke: var(--wire);
+  stroke-width: 3.5;
+  stroke-dasharray: 3 13;
+  opacity: 0;
+}
+
+.edge.trace .body,
+.edge.chosen .body {
+  opacity: 1;
+  stroke-width: 3.3;
+}
+
+.edge.trace .hover-flow,
+.canvas.playing .hover-flow,
+.canvas.dash-style .hover-flow {
+  opacity: 1;
+  animation: flow 0.85s linear infinite;
+}
+
+.edge.trace .light,
+.edge.chosen .light {
+  opacity: 0.19;
+}
+
+.edge.target .body,
+.edge.target .hover-flow {
+  stroke: var(--amber);
+  stroke-width: 4;
+  opacity: 1;
+}
+
+.edge.cut .body {
+  stroke: var(--cut);
+  stroke-width: 4;
+  stroke-dasharray: 7 6;
+}
+
+.edge.target .light {
+  stroke: var(--amber);
+  opacity: 0.25;
+}
+
+.edge.dim {
+  opacity: 0.29;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.wire-plus {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.wire-plus rect {
+  fill: var(--active);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+}
+
+.wire-plus path {
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+.preview-path,
+.cut-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+}
+
+.preview-path.insert {
+  stroke: var(--amber);
+}
+
+.cut-path {
+  stroke: var(--cut);
+}
+
+.snap-ring {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-dasharray: 3 5;
+  stroke-width: 1.4;
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 154px;
+  height: 68px;
+  padding: 0 14px;
+  border: 1px solid var(--node-border);
+  border-radius: 11px;
+  background: var(--node);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  cursor: grab;
+  color: var(--ink);
+  touch-action: none;
+}
+
+.node.dragging {
+  z-index: 6;
+  cursor: grabbing;
+  box-shadow: 0 8px 25px #0004;
+}
+
+.node.selected,
+.node.dragging {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--tone) 14%, transparent),
+    var(--shadow);
+}
+
+.node[data-free='true'] {
+  border: 1.4px dashed color-mix(in srgb, var(--amber) 75%, var(--node-border));
+  background: color-mix(in srgb, var(--amber) 5%, var(--node));
+}
+
+.node[data-free='true'].over-edge {
+  border-style: solid;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 15%, transparent);
+}
+
+.node-icon {
+  flex: none;
+  width: 31px;
+  height: 34px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--node));
+  color: var(--tone);
+}
+
+.node-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.node strong,
+.node small {
+  display: block;
+  white-space: nowrap;
+}
+
+.node strong {
+  font-size: 14px;
+  font-weight: 630;
+  letter-spacing: 0.1px;
+}
+
+.node small {
+  font-size: 10.5px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+.port {
+  position: absolute;
+  z-index: 8;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+  touch-action: none;
+  border-radius: 50%;
+}
+
+.port:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--node);
+  border: 2px solid var(--tone);
+  box-sizing: border-box;
+}
+
+.port[data-dir='out']:before {
+  background: var(--tone);
+  box-shadow: 0 0 0 3px var(--node);
+}
+
+.port[data-dir='in'] {
+  left: -12px;
+  top: calc(50% - 12px);
+}
+
+.port[data-dir='out'] {
+  right: -12px;
+  top: calc(50% - 12px);
+}
+
+.port:hover:before,
+.port.matched:before,
+.port.pending:before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 21%, transparent);
+}
+
+.board-hint {
+  position: absolute;
+  top: 16px;
+  left: 19px;
+  color: var(--muted);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.pulse-dot,
+.status-light {
+  background: var(--accent);
+  border-radius: 100%;
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  flex: none;
+}
+
+.tool-dock,
+.zoom-dock {
+  position: absolute;
+  bottom: 15px;
+  background: var(--tool);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  touch-action: manipulation;
+}
+
+.tool-dock {
+  left: 17px;
+}
+
+.zoom-dock {
+  right: 17px;
+}
+
+.tool {
+  width: 31px;
+  height: 30px;
+  border-radius: 5px;
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+}
+
+.tool:hover:not(:disabled),
+.icon-button:hover,
+.text-button:hover {
+  background: var(--hover);
+}
+
+.tool.active {
+  background: var(--active);
+  color: var(--accent);
+}
+
+.divider {
+  height: 17px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 3px;
+}
+
+.zoom-dock output {
+  min-width: 36px;
+  text-align: center;
+  font:
+    11px ui-monospace,
+    monospace;
+  color: var(--muted);
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  min-height: 29px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bar);
+}
+
+#mode-indicator {
+  margin-left: auto;
+  color: var(--dim);
+  white-space: nowrap;
+}

@@ -1,0 +1,361 @@
+/* 退款流程的转弯端口共用图数据中的方向，触控命中区仍保留在端口中心。 */
+.node .port[data-dock] {
+  --hit: 24px;
+  --slot: 50%;
+  width: var(--hit);
+  height: var(--hit);
+  margin: 0;
+}
+.node .port[data-dock='left'] {
+  inset: calc(var(--slot) - var(--hit) / 2) auto auto calc(var(--hit) / -2);
+}
+.node .port[data-dock='right'] {
+  inset: calc(var(--slot) - var(--hit) / 2) calc(var(--hit) / -2) auto auto;
+}
+.node .port[data-dock='top'] {
+  inset: calc(var(--hit) / -2) auto auto calc(var(--slot) - var(--hit) / 2);
+}
+.node .port[data-dock='bottom'] {
+  inset: auto auto calc(var(--hit) / -2) calc(var(--slot) - var(--hit) / 2);
+}
+.node .port[data-dock='bottom'].split-port::after {
+  inset: 95% auto auto 50%;
+  transform: translateX(-50%);
+}
+.node .port[data-dock='right'].split-port::after {
+  inset: 50% auto auto 94%;
+  transform: translateY(-50%);
+}
+#refund-form {
+  padding: 9px 18px 6px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 10px;
+}
+#refund-form > label {
+  font-size: 12px;
+  font-weight: 650;
+}
+#refund-choices {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#refund-choices button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  white-space: nowrap;
+  font-size: 12px;
+}
+#refund-start,
+#refund-choices button:first-child {
+  background: var(--active);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#refund-live,
+#refund-choices {
+  grid-column: 1/-1;
+}
+#refund-live {
+  font-size: 12px;
+  color: var(--accent);
+  min-height: 19px;
+}
+#refund-history {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+#refund-speed {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 11px;
+}
+#refund-trace {
+  max-height: 200px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-left: 20px;
+  margin: 8px 0 0;
+  color: var(--dim);
+  font-size: 11px;
+  scrollbar-width: thin;
+}
+#refund-trace:empty {
+  display: none;
+}
+#refund-trace li {
+  padding: 3px 0 5px;
+}
+#refund-trace strong,
+#refund-trace span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#refund-trace strong {
+  color: var(--ink);
+}
+#refund-trace li:last-child strong {
+  color: var(--accent);
+}
+.refund-canvas .board-hint {
+  display: none;
+}
+.node[data-refund-state='active'],
+.node[data-refund-state='waiting'] {
+  z-index: 6;
+  color: var(--ink);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--accent) 20%, var(--node));
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 46%, transparent);
+}
+.node[data-refund-state='waiting'] {
+  outline-color: var(--amber);
+  border-color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 18%, var(--node));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--amber) 40%, transparent);
+}
+.node[data-refund-state='done'] .node-icon {
+  border-bottom: 2px solid var(--teal);
+}
+.node[data-refund-state='active']::after,
+.node[data-refund-state='waiting']::after {
+  content: attr(data-refund-note);
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 2px 5px;
+  max-width: 200px;
+  background: var(--bar);
+  color: var(--accent);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  pointer-events: none;
+}
+.node[data-refund-state='waiting']::after {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.edge[data-refund-state='done'] .body {
+  stroke: var(--teal);
+  stroke-width: 2.6;
+}
+.edge[data-refund-state='active'] .body {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.edge[data-refund-state='active'] .hover-flow {
+  opacity: 1;
+  stroke: var(--ink);
+  stroke-dasharray: 4 9;
+  animation: lab-flow 0.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge[data-refund-state='active'] .hover-flow {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  #refund-form {
+    padding: 6px 9px;
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #refund-form > label {
+    font-size: 11px;
+  }
+  #refund-history,
+  #load-refund {
+    grid-column: 1/-1;
+  }
+  #refund-trace {
+    max-height: 120px;
+  }
+  .node .port[data-dock] {
+    --hit: 28px;
+  }
+}
+.refund-running .node:not([data-refund-state]) {
+  opacity: 0.66;
+}
+.refund-running #particle-layer {
+  opacity: 0.48;
+}
+.refund-canvas .node-content {
+  gap: 7px;
+}
+
+.refund-debugbar {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.refund-debugbar button,
+.rd-tabs button,
+.rd-panel-actions button {
+  padding: 3px 8px;
+  border: 1px solid var(--node-border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 5px;
+  font-size: 12px;
+}
+#rd-next,
+#rd-panel-next,
+.rd-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--active);
+}
+#rd-status,
+#rd-state {
+  color: var(--violet);
+  font-size: 11px;
+}
+#refund-inspector {
+  min-width: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+#rd-name {
+  font-size: 13px;
+}
+#rd-visit {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  padding: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 11px;
+}
+.rd-tabs,
+.rd-panel-actions {
+  display: flex;
+  gap: 5px;
+  margin: 7px 0;
+}
+#rd-data {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  margin: 0;
+  max-height: 165px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    11px/1.55 ui-monospace,
+    monospace;
+  color: var(--ink);
+}
+#refund-inspector h3 {
+  margin: 7px 0 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+#rd-why {
+  font-size: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#rd-to-canvas {
+  display: none;
+}
+.rd-panel-actions:has(> button[hidden]:first-child) {
+  margin: 0;
+}
+.refund-canvas .node.debug-inspected {
+  outline: 2px dashed var(--violet);
+  outline-offset: 4px;
+  opacity: 1;
+}
+.refund-paused .edge[data-refund-state='active'] .hover-flow {
+  animation-play-state: paused;
+}
+@media (max-width: 700px) {
+  .refund-debugbar {
+    grid-column: 1;
+  }
+  #refund-inspector {
+    grid-column: 1/-1;
+    scroll-margin-top: 8px;
+  }
+  #rd-to-canvas {
+    display: inline-block;
+  }
+}
+#rd-summary {
+  margin: 3px 0 5px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 701px) {
+  .rd-panel-actions {
+    display: none;
+  }
+}
+
+#route-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#route-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--active);
+  border-color: var(--accent);
+}
+#route-count {
+  color: var(--muted);
+  font-size: 11px;
+}
+.canvas.route-filtered .edge:not(.route-used) .body {
+  stroke: var(--dim);
+  opacity: 0.47;
+  stroke-width: 1.7;
+  stroke-dasharray: 5 4;
+}
+.canvas.route-filtered .edge:not(.route-used) .light,
+.canvas.route-filtered .edge:not(.route-used) .hover-flow,
+.canvas.route-filtered .edge:not(.route-used) .flow-arrow {
+  display: none;
+}
+.canvas.route-filtered .edge.route-used {
+  opacity: 1;
+}
+.canvas.route-filtered .edge.route-used .body {
+  stroke: var(--teal);
+  opacity: 1;
+  stroke-width: 3.2;
+}
+.canvas.route-filtered .edge.route-used[data-refund-state='active'] .body {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+#child-crumb {
+  flex-wrap: wrap;
+}
