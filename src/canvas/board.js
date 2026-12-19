@@ -12,11 +12,19 @@ import { bindCanvasEvents } from './events.js';
 
 export class Board {
   // 由应用入口按挂载顺序注入，基础画布不导入退款、子流程和工作台的实现。
+  /** @type {() => Promise<void>} */
+  prepareWorkflow;
+  /** @type {import('../refund/session.js').RefundSession} */
   refund;
+  /** @type {import('../studio/node-lab.js').NodeLab} */
   lab;
+  /** @type {import('../subflow/workspace.js').SubflowWorkspace} */
   subflows;
+  /** @type {import('./drafts.js').CanvasDrafts} */
   autosave;
+  /** @type {import('./breakpoints.js').EdgeBreakpoints} */
   edgeBreaks;
+  /** @type {import('../studio/controller.js').WorkflowStudio} */
   studio;
 
   suspended = false;
@@ -177,7 +185,7 @@ export class Board {
     for (const id of ['select', 'multi', 'pan', 'cut']) {
       const b = $('tool-' + id);
       b.classList.toggle('active', id === tool);
-      b.setAttribute('aria-pressed', id === tool);
+      b.setAttribute('aria-pressed', String(id === tool));
     }
     this.requestDraw();
   }

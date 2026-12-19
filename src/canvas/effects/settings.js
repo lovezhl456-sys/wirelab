@@ -1,3 +1,4 @@
+import { closestControl } from '../../shared/dom.js';
 import { icon } from '../../shared/icons.js';
 
 const modes = {
@@ -68,12 +69,12 @@ export function bindEffectSettings(board, $, setStatus) {
   const { params } = board.session;
   function selectFx(button) {
     model.fx = button.dataset.fx;
-    for (const b of $('fx-styles').children) b.setAttribute('aria-pressed', b === button);
+    for (const b of $('fx-styles').children) b.setAttribute('aria-pressed', String(b === button));
     $('fx-speed').disabled = model.fx === 'off' && !model.arcEnabled;
     board.requestDraw();
   }
   $('fx-styles').addEventListener('click', event => {
-    const button = event.target.closest('[data-fx]');
+    const button = closestControl(event.target, '[data-fx]');
     if (button) selectFx(button);
   });
   function setArcEnabled(enabled) {
@@ -85,10 +86,10 @@ export function bindEffectSettings(board, $, setStatus) {
     board.requestDraw();
   }
   $('arc-enabled').onchange = e => setArcEnabled(e.target.checked);
-  for (const [id, key, scale, suffix] of [
+  for (const [id, key, scale, suffix] of /** @type {const} */ ([
     ['arc-strength', 'arcStrength', 0.01, '%'],
     ['arc-branches', 'arcBranches', 1, ' 条'],
-  ]) {
+  ])) {
     $(id).oninput = e => {
       const value = e.target.valueAsNumber;
       model[key] = value * scale;
@@ -117,7 +118,7 @@ export function bindEffectSettings(board, $, setStatus) {
     $('flow').setAttribute('aria-label', model.play ? '停止流向' : '演示流向');
     $('flow').innerHTML =
       icon(model.play ? 'pause' : 'play') + '<span>' + (model.play ? '停止流向' : '演示流向') + '</span>';
-    $('flow').setAttribute('aria-pressed', model.play);
+    $('flow').setAttribute('aria-pressed', String(model.play));
     board.requestDraw();
   }
   function segments(title, items, current, key) {
@@ -174,7 +175,7 @@ export function bindEffectSettings(board, $, setStatus) {
   function settings() {
     const m = model.mode;
     for (const btn of document.querySelectorAll('.modes [data-mode]'))
-      btn.setAttribute('aria-pressed', btn.dataset.mode === m);
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-mode') === m));
     $('enabled').checked = model.enabled[m];
     $('enabled-label').textContent = model.enabled[m] ? '效果开' : '效果关';
     let html = '';
@@ -241,11 +242,11 @@ export function bindEffectSettings(board, $, setStatus) {
     setStatus('已切换到' + (extras[extra]?.[0] || modes[mode].name));
   }
   document.querySelector('.modes').addEventListener('click', e => {
-    const b = e.target.closest('[data-mode]');
+    const b = closestControl(e.target, '[data-mode]');
     if (b) chooseMode(b.dataset.mode);
   });
   $('settings').addEventListener('click', e => {
-    const b = e.target.closest('button[data-key]');
+    const b = closestControl(e.target, 'button[data-key]');
     if (!b) return;
     model[b.dataset.key] = b.dataset.value;
     board.adjusted();

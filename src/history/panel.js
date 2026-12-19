@@ -1,4 +1,4 @@
-import { $ } from '../shared/dom.js';
+import { $, htmlElements } from '../shared/dom.js';
 import { ReplayPanel } from './replay.js';
 import { toggleRunPick } from './comparison.js';
 import { rootScope, scopeName, subject, when } from './archive.js';
@@ -94,8 +94,8 @@ export class RefundHistory {
   }
   tab(which) {
     const history = which === 'history';
-    $('tab-chat').setAttribute('aria-pressed', !history);
-    $('tab-history').setAttribute('aria-pressed', history);
+    $('tab-chat').setAttribute('aria-pressed', String(!history));
+    $('tab-history').setAttribute('aria-pressed', String(history));
     $('archive-sidebar').hidden = !history;
     $('chat-messages').hidden = $('chat-compose').hidden = history;
     // 会话与历史列表共享 A/B 选择；在窄屏可留在左栏继续点第二条。
@@ -196,8 +196,8 @@ export class RefundHistory {
     return this.refresh(this.picks.length === 2);
   }
   selectionUI() {
-    $('archive-single').setAttribute('aria-pressed', !this.comparing);
-    $('archive-compare').setAttribute('aria-pressed', !!this.comparing);
+    $('archive-single').setAttribute('aria-pressed', String(!this.comparing));
+    $('archive-compare').setAttribute('aria-pressed', String(!!this.comparing));
     $('compare-tray').hidden = !this.comparing || !this.opened;
     $('compare-hint').textContent = [
       '请选择第一条记录 A。',
@@ -205,12 +205,12 @@ export class RefundHistory {
       '已选 A、B。点其他记录可替换 B。',
     ][this.picks.length];
     $('clear-picks').hidden = !this.picks.length;
-    for (const btn of $('chat-messages').querySelectorAll('.chat-open-run')) {
-      btn.setAttribute('aria-pressed', this.opened && !this.comparing && btn.dataset.run === this.a);
+    for (const btn of htmlElements($('chat-messages'), '.chat-open-run')) {
+      btn.setAttribute('aria-pressed', String(this.opened && !this.comparing && btn.dataset.run === this.a));
     }
-    for (const btn of $('chat-messages').querySelectorAll('.chat-compare-run')) {
+    for (const btn of htmlElements($('chat-messages'), '.chat-compare-run')) {
       const index = this.picks.indexOf(btn.dataset.run);
-      btn.setAttribute('aria-pressed', index !== -1);
+      btn.setAttribute('aria-pressed', String(index !== -1));
       btn.dataset.side = ['a', 'b'][index] || '';
       btn.textContent = index === -1 ? '加入对比' : '已选 ' + (index === 0 ? 'A' : 'B');
     }
@@ -233,7 +233,7 @@ export class RefundHistory {
       const index = this.picks.indexOf(row.id);
       btn.type = 'button';
       btn.dataset.run = row.id;
-      btn.setAttribute('aria-pressed', this.comparing ? index !== -1 : row.id === this.a);
+      btn.setAttribute('aria-pressed', String(this.comparing ? index !== -1 : row.id === this.a));
       if (index !== -1) {
         btn.dataset.side = index === 0 ? 'a' : 'b';
         const mark = document.createElement('b');
@@ -321,9 +321,9 @@ export class RefundHistory {
         labels.append(line);
       }
       if (!b && a.checkpointId && a.kind !== 'fork-point') {
-        for (const [name, fn] of [
-          ['查看 A 暂停现场', () => this.openCheckpoint(a.checkpointId)],
-          ['对比 A/B', () => this.compare([a.sourceId, a.id])],
+        for (const { name, fn } of [
+          { name: '查看 A 暂停现场', fn: () => this.openCheckpoint(a.checkpointId) },
+          { name: '对比 A/B', fn: () => this.compare([a.sourceId, a.id]) },
         ]) {
           const button = document.createElement('button');
           button.textContent = name;

@@ -4,6 +4,11 @@ import { SubflowVersions, workspaceOf, graphSignature } from './versions.js';
 import { $ } from '../shared/dom.js';
 
 export class SubflowWorkspace {
+  /** @type {import('./release/dialog.js').ReleaseDialog} */
+  releaseDialog;
+  /** @type {import('./panel.js').SubflowPanel} */
+  panel;
+  publishing = false;
   constructor(board) {
     this.b = board;
     this.versions = board.session.course
@@ -104,7 +109,7 @@ export class SubflowWorkspace {
   }
   live(n) {
     const b = this.b,
-      source = b.refund.controller ? b.refund : b.lab;
+      source = b.refund?.controller ? b.refund : b.lab;
     const actual = source.executionGraph?.nodes.find(node => node.id === n.id) || n;
     this.open(
       {
@@ -122,7 +127,7 @@ export class SubflowWorkspace {
     const graph = this.b.graph,
       ticket = ++this.intent;
     try {
-      const { SubflowPanel } = await import('./panel.js');
+      const [{ SubflowPanel }] = await Promise.all([import('./panel.js'), this.b.prepareWorkflow()]);
       if (
         this.b.session.signal.aborted ||
         this.b.suspended ||

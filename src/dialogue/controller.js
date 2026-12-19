@@ -1,12 +1,10 @@
 import { setupScenes } from './views/scenarios.js';
-import { deliverShipment } from './scenarios/services.js';
 import { recordRead, sealTurn } from './engine/checkpoint.js';
-import { examples, runDialogue } from './engine/execution.js';
+import { examples } from './scenarios/routes.js';
 import { ConversationPlanner } from './engine/planner.js';
-import { modelCatalog, invokeModel } from './model-client.js';
 import { planningTransfer, executionTransfer } from './views/linkage.js';
 import { icon } from '../shared/icons.js';
-import { el as element, setSegment } from '../shared/dom.js';
+import { el as element, setSegment, elementsIn, closestControl, htmlElements } from '../shared/dom.js';
 import { bindTheme } from '../shared/theme.js';
 import { createSessionStore, blank } from './session.js';
 
@@ -15,7 +13,7 @@ import { createConversationView } from './views/conversation.js';
 export async function mount(session) {
   const { course: practice, params, signal } = session;
   const root = document.body;
-  const $ = id => root.querySelector('#' + id);
+  const $ = elementsIn(root);
   // 原生模态框负责隔离背景。首尾主动循环，避免 Tab 越过边界时先移到浏览器工具栏。
   if (!practice)
     for (const dialog of [$('sim-dialog'), $('trial-dialog')]) {
@@ -23,7 +21,7 @@ export async function mount(session) {
         if (event.key !== 'Tab' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey)
           return;
         const controls = [
-          ...dialog.querySelectorAll('button,select,input,textarea,a[href],summary,[tabindex]'),
+          ...htmlElements(dialog, 'button,select,input,textarea,a[href],summary,[tabindex]'),
         ].filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
         if (!controls.length) return;
         const first = controls[0],
@@ -43,9 +41,14 @@ export async function mount(session) {
     mode = 'local',
     catalog = null,
     loading = false,
+    preparingTurn = false,
     planner;
 
   let player, ordinary, sceneControls;
+  /** @type {typeof import('./model-client.js')} */
+  let client;
+  /** @type {typeof import('./engine/execution.js')} */
+  let engine;
   const screen = createConversationView({
     $,
     signal,
@@ -81,34 +84,35 @@ export async function mount(session) {
   }
   bindTheme($('lab-theme'), session);
   for (const glyph of document.querySelectorAll('.lab-nav [data-icon]'))
-    glyph.innerHTML = icon(glyph.dataset.icon);
+    glyph.innerHTML = icon(glyph.getAttribute('data-icon'));
 
   function visibleTurns() {
     return pending ? [...state.turns, pending] : state.turns;
   }
   function controls() {
+    const busy = preparingTurn || !!pending;
     $('lab-simulate').disabled =
-      !!pending ||
+      busy ||
       archiving ||
       !!binding.error ||
       (!ordinary && (planner?.busy || (mode === 'model' && !catalog)));
     if (ordinary) {
       for (const btn of document.querySelectorAll('#lab-modes button,#lab-planner,#lab-executor'))
-        btn.disabled = true;
+        btn.toggleAttribute('disabled', true);
       return;
     }
-    for (const button of $('lab-modes').querySelectorAll('button')) button.disabled = !!pending;
+    for (const button of $('lab-modes').querySelectorAll('button')) button.disabled = busy;
     const available = !!catalog?.models.length;
     for (const id of ['lab-new', 'turn-snapshot', 'turn-fork', 'lab-history'])
-      $(id).disabled = !!pending || archiving;
-    $('lab-send').disabled = archiving || !!binding.error || !!pending || (mode === 'model' && !available);
+      $(id).toggleAttribute('disabled', busy || archiving);
+    $('lab-send').disabled = archiving || !!binding.error || busy || (mode === 'model' && !available);
     for (const button of document.querySelectorAll(
       '#lab-examples button,#scene-examples button,.scene-choices button,.scene-starter'
     ))
-      button.disabled = $('lab-send').disabled;
+      button.toggleAttribute('disabled', $('lab-send').disabled);
     for (const control of document.querySelectorAll('.scene-bar button,.scene-bar select'))
-      control.disabled = !!pending || archiving;
-    for (const id of ['lab-planner', 'lab-executor']) $(id).disabled = !!pending || !available;
+      control.toggleAttribute('disabled', busy || archiving);
+    for (const select of [$('lab-planner'), $('lab-executor')]) select.disabled = busy || !available;
   }
   function currentRound() {
     return pending?.round || state.turns.at(-1)?.round || 0;
@@ -116,7 +120,7 @@ export async function mount(session) {
   function configurePlanner() {
     const modelId = mode === 'model' && catalog ? $('lab-planner').value : '';
     planner.setModel(
-      modelId ? (payload, signal) => invokeModel('planner', payload, modelId, signal) : null,
+      modelId ? (payload, signal) => client.invokeModel('planner', payload, modelId, signal) : null,
       currentRound()
     );
   }
@@ -158,7 +162,7 @@ export async function mount(session) {
     if (mode === 'model' && catalog) configurePlanner();
   }
   $('lab-modes').onclick = async e => {
-    const button = e.target.closest('button[data-mode]');
+    const button = closestControl(e.target, 'button[data-mode]');
     if (practice || !button || pending || ordinary) return;
     const next = button.dataset.mode,
       changed = mode !== next;
@@ -179,13 +183,14 @@ export async function mount(session) {
     loading = true;
     $('lab-model-status').textContent = '正在读取 Model UI 已配置的模型…';
     try {
-      catalog = await modelCatalog();
+      client ??= await import('./model-client.js');
+      signal.throwIfAborted();
+      catalog = await client.modelCatalog();
       if (!catalog.models.length) {
         catalog = null;
         throw Error('Model UI 暂无可用模型。');
       }
-      for (const id of ['lab-planner', 'lab-executor']) {
-        const select = $(id);
+      for (const select of [$('lab-planner'), $('lab-executor')]) {
         select.replaceChildren(...catalog.models.map(m => new Option(m.model || m.id, m.id)));
         if (catalog.models.some(m => m.id === catalog.defaultModel)) select.value = catalog.defaultModel;
       }
@@ -210,6 +215,7 @@ export async function mount(session) {
   let experiments,
     archiving = false;
   async function openTrial(tab) {
+    if (preparingTurn) return;
     if (ordinary) {
       player.pause();
       if (tab === 'fork') return player.retry(stripTurn()?.round);
@@ -235,7 +241,7 @@ export async function mount(session) {
   $('turn-snapshot').onclick = () => openTrial('snapshot');
   $('turn-fork').onclick = () => openTrial('fork');
   $('lab-new').onclick = async () => {
-    if (practice || archiving || pending || ordinary) return;
+    if (practice || archiving || preparingTurn || pending || ordinary) return;
     if (state.turns.length) {
       archiving = true;
       controls();
@@ -269,6 +275,28 @@ export async function mount(session) {
     controls();
     $('lab-input').focus();
   };
+  // 首次导入成功后才提交客户消息。加载失败时保留原话和上轮记忆。
+  async function prepareTurn() {
+    preparingTurn = true;
+    const input = $('lab-input');
+    input.readOnly = true;
+    $('lab-evaluate').disabled = true;
+    controls();
+    $('lab-chat-status').textContent = '正在加载对话工作流…';
+    try {
+      engine = await import('./engine/execution.js');
+      return !signal.aborted;
+    } catch {
+      $('lab-chat-status').textContent = '对话工作流加载失败，消息已保留，请重新发送。';
+      return false;
+    } finally {
+      preparingTurn = false;
+      input.readOnly = false;
+      $('lab-evaluate').disabled = false;
+      if (!signal.aborted) controls();
+    }
+  }
+
   $('lab-compose').onsubmit = async e => {
     e.preventDefault();
     const input = $('lab-input').value.trim();
@@ -277,6 +305,7 @@ export async function mount(session) {
       $('lab-input').value = '';
       return player.send(input);
     }
+    if (!engine && !(await prepareTurn())) return;
     const run = new AbortController();
     controller = run;
     const round = (state.turns.at(-1)?.round || 0) + 1,
@@ -286,7 +315,7 @@ export async function mount(session) {
     screen.beginTurn(round);
     $('lab-input').value = '';
     const { before, observation, received } = recordRead(planner, input, round, sceneControls.options());
-    pending.received = received;
+    pending = { ...pending, received };
     if (received.route.kind === 'shipping') $('scene-fault').value = 'normal';
     const memory = planner.snapshot;
     pending.memory = memory;
@@ -296,7 +325,7 @@ export async function mount(session) {
     renderTrace();
     controls();
     try {
-      const result = await runDialogue({
+      const result = await engine.runDialogue({
         input,
         memory,
         observation,
@@ -309,7 +338,7 @@ export async function mount(session) {
           selectedMode === 'model'
             ? (payload, signal) => {
                 $('lab-chat-status').textContent = '正在等待执行模型…';
-                return invokeModel('executor', payload, modelId, signal);
+                return client.invokeModel('executor', payload, modelId, signal);
               }
             : undefined,
         onStage(event) {
@@ -388,11 +417,22 @@ export async function mount(session) {
     for (const handle of deliveryTimers.values()) clearTimeout(handle);
     deliveryTimers.clear();
   }
-  function completeDelivery(t) {
-    if (ordinary || !state.turns.includes(t) || planner.stopped) return;
+  async function completeDelivery(t) {
+    // 正常会话在发送时已装入引擎。刷新后恢复的待查件才需要补载。
+    const owner = planner;
+    if (!engine) {
+      try {
+        engine = await import('./engine/execution.js');
+      } catch {
+        if (!signal.aborted && owner === planner) storageWarning('物流结果加载失败，请重试。');
+        return;
+      }
+    }
+    if (signal.aborted || owner !== planner || ordinary || !state.turns.includes(t) || planner.stopped)
+      return;
     clearTimeout(deliveryTimers.get(t));
     deliveryTimers.delete(t);
-    if (!deliverShipment(t, planner)) return;
+    if (!engine.deliverShipment(t, planner)) return;
     const messages = $('lab-turns');
     const tail = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 25;
     const top = messages.scrollTop;
@@ -418,7 +458,7 @@ export async function mount(session) {
     setSegment($('sim-mobile'), 'pane', pane);
   }
   $('sim-mobile').onclick = e => {
-    const pane = e.target.closest('[data-pane]')?.dataset.pane;
+    const pane = closestControl(e.target, '[data-pane]')?.dataset.pane;
     if (pane) showPane(pane);
   };
   function resetDisplay() {
@@ -516,10 +556,10 @@ export async function mount(session) {
     });
   }
   async function openSimulation(id) {
-    if (pending || archiving || binding.error) return;
+    if (preparingTurn || pending || archiving || binding.error) return;
     try {
       const { createPlayer } = await import('./simulation/player.js');
-      if (signal.aborted || pending || archiving) return;
+      if (signal.aborted || preparingTurn || pending || archiving) return;
       player ??= createPlayer({
         signal,
         practice,
@@ -564,7 +604,7 @@ export async function mount(session) {
   root.addEventListener(
     'click',
     e => {
-      if (e.target.closest('[data-open-guide],#lab-view,#lab-round,#turn-numbers,#lab-linkage'))
+      if (closestControl(e.target, '[data-open-guide],#lab-view,#lab-round,#turn-numbers,#lab-linkage'))
         player?.pause();
     },
     true
@@ -574,7 +614,7 @@ export async function mount(session) {
     for (const control of document.querySelectorAll(
       '#lab-compose button,#lab-input,#lab-new,#lab-modes button'
     ))
-      control.disabled = true;
+      control.toggleAttribute('disabled', true);
   } else {
     sceneControls = setupScenes({
       send: sendExample,
@@ -609,11 +649,14 @@ export async function mount(session) {
   );
   return {
     turns: () => state.turns,
-    busy: () => !!pending,
+    busy: () => preparingTurn || !!pending,
     linkage,
     async suspend(token) {
       player?.pause();
-      await session.settled(() => pending || archiving || planner?.busy || loading || player?.busy(), token);
+      await session.settled(
+        () => preparingTurn || pending || archiving || planner?.busy || loading || player?.busy(),
+        token
+      );
       clearDeliveries();
       linkage.reset();
     },

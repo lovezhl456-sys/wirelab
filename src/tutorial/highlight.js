@@ -53,6 +53,7 @@ export function spotlight(coach, signal) {
       const distance = ([px, py]) =>
         Math.max(0, Math.min(px + w, b) - Math.max(px, a)) *
         Math.max(0, Math.min(py + h, d) - Math.max(py, c));
+      /** @type {[number, number][]} */
       const corners = [
         [right, bottom],
         [left, bottom],

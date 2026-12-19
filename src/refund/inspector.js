@@ -6,6 +6,8 @@ const name = n => n.label || types[n.type].title;
 
 // 所有数据在执行事件发生时复制。选中旧记录不会引用下一轮正在修改的对象。
 export class RefundInspector {
+  /** @type {(snapshot:object) => void} */
+  onSnapshot;
   constructor(board) {
     this.board = board;
     $('rd-input').onclick = () => {
@@ -16,10 +18,10 @@ export class RefundInspector {
       this.tab = 'output';
       this.render();
     };
-    $('rd-visit').onchange = e => {
+    $('rd-visit').onchange = () => {
       this.pinned = true;
       this.pinVisit = true;
-      this.record = this.records[Number(e.target.value)];
+      this.record = this.records[Number($('rd-visit').value)];
       this.tab = null;
       this.render();
       this.board.studio?.inspected(this.root);
@@ -215,8 +217,8 @@ export class RefundInspector {
       if (r) select.value = String(r.index);
     }
     const key = this.tab || (r?.output === undefined ? 'input' : 'output');
-    $('rd-input').setAttribute('aria-pressed', key === 'input');
-    $('rd-output').setAttribute('aria-pressed', key === 'output');
+    $('rd-input').setAttribute('aria-pressed', String(key === 'input'));
+    $('rd-output').setAttribute('aria-pressed', String(key === 'output'));
     let data = r?.[key],
       summary = '';
     if (key === 'output' && data !== undefined) {

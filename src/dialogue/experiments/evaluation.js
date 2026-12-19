@@ -186,11 +186,12 @@ function inject(kind, signal) {
     };
 }
 
-export async function evaluateSide(
-  sample,
-  side,
-  { signal = new AbortController().signal, remote, priority = 'order', fault, delay = 0 } = {}
-) {
+/** @param {{
+ *   signal?:AbortSignal, priority?:string, fault?:string, delay?:number,
+ *   remote?:(role:string, payload:object, signal:AbortSignal)=>Promise<object>
+ * }} [options] */
+export async function evaluateSide(sample, side, options = {}) {
+  const { signal = new AbortController().signal, remote, priority = 'order', fault, delay = 0 } = options;
   const start = performance.now(),
     dynamic = side === 'B';
   const graph = refundGraph();
@@ -207,7 +208,7 @@ export async function evaluateSide(
     fixedPriority: dynamic ? null : priority,
   });
   if (sample.flows) run.flows = structuredClone(sample.flows);
-  if (sample.refundOrders) run.refundOrders = structuredClone(sample.refundOrders);
+  if (sample.refundOrders) Object.assign(run, { refundOrders: structuredClone(sample.refundOrders) });
   const planner = openPlanner(run, dynamic ? null : priority);
   const problem = fault || sample.fault;
   const release = problem === 'late' ? delayPlanner(planner) : null;

@@ -59,7 +59,7 @@ export function renderMessages(
     const answer = element('div', null, 'lab-message lab-answer');
     answer.append(element('span', '客服', 'lab-speaker'), element('p', turn.reply || '正在处理…'));
     if (turn.reply) {
-      if (turn.received?.route) answer.firstChild.append(routeBadge(turn.received.route));
+      if (turn.received?.route) answer.firstElementChild.append(routeBadge(turn.received.route));
       effectView(answer, turn, {
         send: sendExample,
         complete: simulation ? null : completeDelivery,

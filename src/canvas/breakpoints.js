@@ -187,7 +187,7 @@ export class EdgeBreakpoints {
       if (!r || !matchesRule(r, data)) return;
       const graph =
         scope.at(-1)?.child ||
-        (this.b.refund.controller ? this.b.refund.executionGraph : this.b.lab.executionGraph);
+        (this.b.refund?.controller ? this.b.refund.executionGraph : this.b.lab.executionGraph);
       const names = new Map(graph.nodes.map(n => [n.id, label(n)])),
         route = [...scope.map(label), names.get(e.from) + ' → ' + names.get(e.to)].join(' › ');
       const item = {

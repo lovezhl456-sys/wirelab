@@ -1,4 +1,4 @@
-import { $, el } from '../../shared/dom.js';
+import { $, el, htmlElements } from '../../shared/dom.js';
 import {
   box,
   button,
@@ -24,14 +24,14 @@ export async function openStudio({ signal, practice, state, binding, tab, round,
   const lifetime = new AbortController();
   signal?.addEventListener('abort', () => lifetime.abort(), { once: true, signal: lifetime.signal });
   const run = captureRun(state, binding, state.turns[0]?.input.slice(0, 40) || '退款会话');
-  dialog.querySelector('[data-trial=history]').hidden = !!run.sim;
+  dialog.querySelector('[data-trial=history]').toggleAttribute('hidden', !!run.sim);
   const body = $('trial-body');
   let view;
   function page(title, section) {
     view?.abort();
     view = new AbortController();
     lifetime.signal.addEventListener('abort', () => view.abort(), { once: true, signal: view.signal });
-    for (const btn of dialog.querySelectorAll('[data-trial]'))
+    for (const btn of htmlElements(dialog, '[data-trial]'))
       btn.setAttribute('aria-pressed', String(btn.dataset.trial === section));
     $('trial-title').textContent = title;
     const content = box('trial-content');
@@ -163,7 +163,7 @@ export async function openStudio({ signal, practice, state, binding, tab, round,
         if (i >= 0) picks.splice(i, 1);
         else if (picks.length < 2) picks.push(id);
         else picks[1] = id;
-        for (const b of content.querySelectorAll('[data-pick]')) {
+        for (const b of htmlElements(content, '[data-pick]')) {
           const pos = picks.indexOf(b.dataset.pick);
           b.textContent = pos < 0 ? '选择' : pos ? 'B' : 'A';
           b.setAttribute('aria-pressed', String(pos >= 0));
@@ -286,7 +286,8 @@ export async function openStudio({ signal, practice, state, binding, tab, round,
     let edit;
     function choose(kind) {
       launch.disabled = false;
-      for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+      for (const b of tabs.querySelectorAll('button'))
+        b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
       form.replaceChildren();
       if (kind === 'input') {
         const text = input(t.input, true);
@@ -353,12 +354,12 @@ export async function openStudio({ signal, practice, state, binding, tab, round,
         };
       } else {
         const versions = select([['', '当前轮次的流程']]),
-          limit = input(threshold(graph)),
+          limit = input(String(threshold(graph))),
           pattern = input('', true);
         limit.dataset.guide = 'limit';
         limit.inputMode = 'decimal';
         const fill = g => {
-          limit.value = threshold(g);
+          limit.value = String(threshold(g));
           const value = task(g, 'receipt')?.child?.nodes.find(x => x.id === 'format')?.config?.pattern;
           pattern.value = value || '';
           pattern.disabled = !value;
@@ -428,7 +429,7 @@ export async function openStudio({ signal, practice, state, binding, tab, round,
     body.replaceChildren();
   };
   $('trial-close').onclick = () => dialog.close();
-  for (const btn of dialog.querySelectorAll('[data-trial]'))
+  for (const btn of htmlElements(dialog, '[data-trial]'))
     btn.onclick = () => studio[btn.dataset.trial]().catch(e => notice(e.message, true));
   dialog.showModal();
   try {

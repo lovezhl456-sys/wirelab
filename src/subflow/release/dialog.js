@@ -72,8 +72,8 @@ export class ReleaseDialog {
     this.dialog.classList.toggle('with-batch', batch);
     $('release-single').hidden = batch;
     $('release-batch').hidden = !batch;
-    $('release-one').setAttribute('aria-pressed', !batch);
-    $('release-all').setAttribute('aria-pressed', batch);
+    $('release-one').setAttribute('aria-pressed', String(!batch));
+    $('release-all').setAttribute('aria-pressed', String(batch));
   }
   invalidate(message) {
     this.ticket++;
@@ -233,7 +233,7 @@ export class ReleaseDialog {
   async locate(problem, depth) {
     if (!(await this.selectNode(problem.ids, depth))) return;
     const field = $('lab-fields').querySelector('[data-field=pattern]');
-    if (field) {
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
       field.focus();
       if (field.value === problem.pattern) {
         const issue = problem.issues[0];

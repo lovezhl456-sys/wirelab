@@ -24,14 +24,15 @@ export function port(n, dir, mobile, key = 'out', defaultSide) {
   return { x: n.x + (dir === 'out' ? w : 0), y: n.y + h * slot };
 }
 export function curve(a, b, mobile) {
-  return getBezierPath({
+  const [path] = getBezierPath({
     sourceX: a.x,
     sourceY: a.y,
     targetX: b.x,
     targetY: b.y,
     sourcePosition: a.side || (mobile ? 'bottom' : 'right'),
     targetPosition: b.side || (mobile ? 'top' : 'left'),
-  })[0];
+  });
+  return String(path);
 }
 // 用 SVG 的长度和端点切线适配原项目 LinkPath，动态形状由上游解算器写回。
 export function cableBase(a, b, mobile) {

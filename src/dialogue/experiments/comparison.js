@@ -72,12 +72,12 @@ function side(label, turn, record, cls, run) {
   return card;
 }
 
-export function showComparison(
-  studio,
-  a,
-  b,
-  from,
-  {
+/** @param {{
+ *   single?:boolean, back?:()=>void, continueB?:boolean, issue?:string,
+ *   focusRound?:number, focusEvent?:string, labels?:string[], sampleSide?:string, alignment?:string
+ * }} [options] */
+export function showComparison(studio, a, b, from, options = {}) {
+  const {
     single = false,
     back,
     continueB = false,
@@ -87,8 +87,7 @@ export function showComparison(
     labels,
     sampleSide = 'B',
     alignment = 'round',
-  } = {}
-) {
+  } = options;
   const { content, signal } = studio.page(single ? '会话回看' : '同步回放', 'compare');
   const { frames, first, summary, markers } = compareTrials(a, b, from, alignment);
   const aligned = alignment === 'task';
@@ -219,9 +218,9 @@ export function showComparison(
   );
   const position = el('input');
   position.type = 'range';
-  position.min = 0;
-  position.max = frames.length - 1;
-  position.step = 1;
+  position.min = '0';
+  position.max = String(frames.length - 1);
+  position.step = '1';
   position.setAttribute('aria-label', '同步回放进度');
   position.oninput = () => jump(+position.value);
   const prev = button('上一步', () => jump(index - 1)),
@@ -327,8 +326,8 @@ export function showComparison(
     index = Math.max(0, Math.min(frames.length - 1, i));
     const f = frames[index],
       pair = f.pair;
-    steps.value = index;
-    position.value = index;
+    steps.value = String(index);
+    position.value = String(index);
     locator.disabled = first[target.value] < 0;
     prev.disabled = !index;
     next.disabled = index === frames.length - 1;

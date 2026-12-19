@@ -108,7 +108,12 @@ export class CanvasDrafts {
     }
     this.changed(false);
   }
-  async open(scene, fallback, label, { boot = false, path, fitOnly = false, entry } = {}) {
+  /** @param {{
+   *   boot?:boolean, path?:string[], fitOnly?:boolean,
+   *   entry?:{copy?:string, location?:ReturnType<CanvasDrafts['location']>, data:object}
+   * }} [options] */
+  async open(scene, fallback, label, options = {}) {
+    const { boot = false, path, fitOnly = false, entry } = options;
     const b = this.b;
     if (b.busy || this.loading || b.refund?.editLocked?.()) return false;
     this.flush();
@@ -154,9 +159,9 @@ export class CanvasDrafts {
       this.key = key;
       this.copy = copy;
       this.revision = saved?.revision;
-      b.refund.forks.sync();
+      b.refund?.forks.sync();
       b.edgeBreaks.activate(key);
-      if (b.refund.forks.active) b.edgeBreaks.inherit(b.refund.forks.active.edgeStops);
+      if (b.refund?.forks.active) b.edgeBreaks.inherit(b.refund.forks.active.edgeStops);
       this.dirty = this.moved = false;
       b.lab.parents = [];
       b.back = back;

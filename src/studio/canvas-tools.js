@@ -87,7 +87,7 @@ export class CanvasTools {
         e.stopImmediatePropagation();
         this.radius = clamp(this.radius + (e.deltaY < 0 ? 8 : -8), 48, 150);
         const range = $('studio-controls').querySelector('input[type=range]');
-        if (range) range.value = this.radius;
+        if (range instanceof HTMLInputElement) range.value = String(this.radius);
         this.paintLens();
       },
       { capture: true, passive: false }
@@ -113,7 +113,7 @@ export class CanvasTools {
     const change = mode => {
       this.b.options.routing = mode;
       this.b.adjusted();
-      for (const x of c.children) x.setAttribute('aria-pressed', x.dataset.mode === mode);
+      for (const x of c.children) x.setAttribute('aria-pressed', String(x.dataset.mode === mode));
     };
     for (const [id, title] of names) {
       const btn = action(title, () => change(id));
@@ -318,8 +318,8 @@ export class CanvasTools {
     knob.type = 'button';
     knob.setAttribute('role', 'slider');
     knob.setAttribute('aria-label', '退款核验阈值旋钮');
-    knob.setAttribute('aria-valuemin', 0);
-    knob.setAttribute('aria-valuemax', max);
+    knob.setAttribute('aria-valuemin', String(0));
+    knob.setAttribute('aria-valuemax', String(max));
     const routes = b.graph.edges.filter(e => e.from === n.id);
     function preview(value) {
       range.value = value;
@@ -346,7 +346,7 @@ export class CanvasTools {
       b.remember(snapshot(b.graph));
       n.config = { ...n.config, limit: value };
       const field = $('lab-fields').querySelector('[data-field=limit]');
-      if (field && b.lab.node === n) field.value = value;
+      if (field instanceof HTMLInputElement && b.lab.node === n) field.value = String(value);
       message('已保存，新请求使用 ' + value + ' 元阈值');
     }
     let drag;

@@ -82,7 +82,7 @@ export class HistoryTools {
     function sync() {
       for (const button of body.querySelectorAll('[data-record]')) {
         const i = picked.indexOf(button.dataset.record);
-        button.setAttribute('aria-pressed', i >= 0);
+        button.setAttribute('aria-pressed', String(i >= 0));
         button.dataset.side = ['A', 'B'][i] || '';
       }
       compare.disabled = picked.length !== 2;
@@ -187,7 +187,7 @@ export class HistoryTools {
     for (const s of steps) {
       const n = r.scopes[s.scope]?.nodes.find(n => n.id === s.node);
       const row = action('', () => {
-        range.value = Math.round((s.begin + s.end) / 2);
+        range.value = String(Math.round((s.begin + s.end) / 2));
         display(Number(range.value), true);
       });
       row.className = 'time-line';

@@ -2,7 +2,7 @@ Local third-party components used by Wirelab (2026-12-06)
 
 AEmotionStudio/ComfyUI-EnhancedLinksandNodes, GPL-3.0-or-later.
 https://github.com/AEmotionStudio/ComfyUI-EnhancedLinksandNodes/blob/3b61fb70f12b1db7b284834a79e14b4511ed80ea/src/links/physics.ts
-aemotion-physics.ts is the upstream source. aemotion-physics.js strips TypeScript types and redirects the settings and ticker imports to the local physics-host.js. The solver, profiles and timestep are upstream. AEMOTION-LICENSE.txt contains the license.
+upstream/aemotion-physics.ts is the upstream source. aemotion-physics.js strips TypeScript types and redirects the settings and ticker imports to the local physics-host.js. The solver, profiles and timestep are upstream. AEMOTION-LICENSE.txt contains the license.
 
 Rete, Vitaliy Stoliarov and contributors, MIT.
 https://registry.npmjs.org/rete/-/rete-2.0.5.tgz

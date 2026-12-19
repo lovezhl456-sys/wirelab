@@ -3,11 +3,7 @@ import { fieldRows } from '../../history/comparison.js';
 import { fieldNames, strategyFields } from '../engine/planner.js';
 
 import { $, el } from '../../shared/dom.js';
-export function box(cls, ...items) {
-  const b = el('div', null, cls);
-  b.append(...items);
-  return b;
-}
+export { box } from '../../shared/dom.js';
 export function notice(text = '', error = false) {
   const n = $('trial-notice');
   n.hidden = !text;

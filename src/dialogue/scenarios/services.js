@@ -147,7 +147,8 @@ function chooseParcel({ order, number }, rows) {
 }
 export function resolveShipping(route) {
   const lookup = shippingLookup({ ...route, fault: 'normal' });
-  return lookup.code ? lookup : chooseParcel(route, lookup.parcels);
+  // 空结果也包含 parcels: []。按业务状态识别已完成的查询，避免让客户选择不存在的包裹。
+  return 'code' in lookup ? lookup : chooseParcel(route, lookup.parcels);
 }
 function shippingStep(id, route, data) {
   if (id === 'locate') {
@@ -415,6 +416,7 @@ export async function runService(route, observation, memory, round, nodes, signa
     delay: ms => (fast ? signal.throwIfAborted() : executionDelay(Math.round(ms * 0.08), signal)),
     sceneStep(id, data) {
       if (id.endsWith('Reply')) return { data, summary: data.status, reason: data.reply, port: 'out' };
+      /** @type {{code?:string, status?:string, reply?:string, line?:string, available?:number, parcels?:object[], order?:string, checked?:boolean, spec?:string, confirmed?:boolean}} */
       const out =
         kind === 'shipping'
           ? shippingStep(id, route, data)

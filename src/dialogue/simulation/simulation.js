@@ -60,7 +60,7 @@ export async function newSimulation({
   mode = 'local',
   models,
   orders,
-  signal,
+  signal = undefined,
 }) {
   if (!policies[policy]) throw Error('无法识别客服策略。');
   const run = startTrial({
@@ -70,8 +70,8 @@ export async function newSimulation({
     fixedPriority: fixed(policy),
   });
   run.flows[0].source = source || '内置流程';
-  run.refundOrders = structuredClone(orders ?? (await readFixture('refund-orders', signal)));
-  run.sim = {
+  const refundOrders = structuredClone(orders ?? (await readFixture('refund-orders', signal)));
+  const sim = {
     id: crypto.randomUUID(),
     card: structuredClone(card),
     mode,
@@ -84,7 +84,7 @@ export async function newSimulation({
     status: 'ready',
     reason: '',
   };
-  return run;
+  return { ...run, refundOrders, sim };
 }
 // 在交给规划器之前就去掉观察者信息和判分证据。重试、批量对照也经过同一个边界。
 function conversation(turns, pending) {
@@ -169,9 +169,13 @@ async function settle(planner, signal) {
     await new Promise(resolve => setTimeout(resolve, 16));
   }
 }
-export async function simulateTurn(
-  run,
-  {
+/** @param {{
+ *   planner?:ReturnType<typeof simulationPlanner>, signal?:AbortSignal, manual?:string, fast?:boolean,
+ *   invoke?:typeof import('../model-client.js').invokeModel,
+ *   onMessage?:(message:object)=>void, onStage?:(event:object)=>void
+ * }} [options] */
+export async function simulateTurn(run, options = {}) {
+  const {
     planner = simulationPlanner(run),
     signal = new AbortController().signal,
     manual,
@@ -179,8 +183,7 @@ export async function simulateTurn(
     onMessage,
     onStage,
     fast = true,
-  } = {}
-) {
+  } = options;
   signal.throwIfAborted();
   const sim = run.sim,
     remote = sim.mode === 'model';

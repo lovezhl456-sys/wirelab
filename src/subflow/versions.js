@@ -153,7 +153,9 @@ export class SubflowVersions {
     }
     return ancestors;
   }
-  async preview(path, draft, owner, mobile = false, { root, text = refundSamples.evidence } = {}) {
+  /** @param {{root?:object, text?:string}} [options] */
+  async preview(path, draft, owner, mobile = false, options = {}) {
+    const { root, text = refundSamples.evidence } = options;
     const base = this.read(path).versions.length;
     const { tree, target, ids } = this.releaseTree(path, draft, owner, mobile, root);
     const ancestors = this.previewAncestors(tree, ids, path);
@@ -165,7 +167,9 @@ export class SubflowVersions {
       this.previews.set(result, { signature: graphSignature(tree), path: JSON.stringify(path), base, text });
     return result;
   }
-  async compare(path, draft, owner, mobile = false, { root } = {}) {
+  /** @param {{root?:object}} [options] */
+  async compare(path, draft, owner, mobile = false, options = {}) {
+    const { root } = options;
     const latest = this.read(path).versions.at(-1),
       base = latest?.number || 0;
     const { tree, target, ids } = this.releaseTree(path, draft, owner, mobile, root);

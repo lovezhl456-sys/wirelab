@@ -112,6 +112,21 @@ export function openPlanner(run, fixedPriority) {
 }
 
 const running = new WeakMap();
+/**
+ * @typedef {object} TrialOptions
+ * @property {ReturnType<typeof openPlanner>} [planner]
+ * @property {ReturnType<typeof recordRead> & {frozen?:object}} [read]
+ * @property {AbortSignal} [signal]
+ * @property {(payload:object, signal:AbortSignal)=>Promise<object>} [model]
+ * @property {object[]} [intervention]
+ * @property {boolean} [forceReceipt]
+ * @property {(event:object)=>void} [onStage]
+ * @property {boolean} [fast]
+ * @property {string} [entry]
+ * @property {string} [fault]
+ */
+
+/** @param {TrialOptions} [options] */
 export function runTurn(run, input, options = {}) {
   const previous = running.get(run);
   if (previous)
@@ -121,10 +136,9 @@ export function runTurn(run, input, options = {}) {
   return job;
 }
 
-async function executeTurn(
-  run,
-  input,
-  {
+/** @param {TrialOptions} [options] */
+async function executeTurn(run, input, options = {}) {
+  const {
     planner = openPlanner(run),
     read,
     signal = new AbortController().signal,
@@ -135,8 +149,7 @@ async function executeTurn(
     fast = true,
     entry,
     fault,
-  } = {}
-) {
+  } = options;
   signal.throwIfAborted();
   const round = (run.turns.at(-1)?.round ?? 0) + 1;
   const { before, observation, received } = read || recordRead(planner, input, round, { entry, fault });

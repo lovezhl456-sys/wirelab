@@ -1,3 +1,4 @@
+import { checkStartup } from '../tests/browser/startup.mjs';
 import { centerCheck } from '../tests/browser/center.mjs';
 import { inlineCheck } from '../tests/browser/inplace.mjs';
 import { checkCatalogue } from '../tests/browser/catalogue.mjs';
@@ -33,6 +34,7 @@ const debugGroups = [
   'breakpoint-touch',
 ];
 const customerChecks = {
+  startup: checkStartup,
   inline: inlineCheck,
   'inline-touch': inlineCheck,
   simulation: simulationCheck,

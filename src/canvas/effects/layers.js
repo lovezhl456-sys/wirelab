@@ -1,3 +1,4 @@
+import { $ } from '../../shared/dom.js';
 import { stardust, cometTrails, merkabaBeads } from '../../../vendor/link-effects.js';
 import { build, glove, clasp, shine } from '../../../vendor/gloves.js';
 import { createArcPainter } from './electric-arc.js';
@@ -59,14 +60,15 @@ function prepareLayer(canvas, ctx, w, h, dpr, view) {
 }
 
 export class Effects {
+  preview;
   constructor(board) {
     this.board = board;
-    this.canvas = document.getElementById('particle-layer');
-    this.arcCanvas = document.getElementById('arc-layer');
+    this.canvas = $('particle-layer');
+    this.arcCanvas = $('arc-layer');
     this.arcCtx = this.arcCanvas.getContext('2d');
     this.pulses = new Map();
     this.pulseTimer = 0;
-    this.hands = document.getElementById('hand-layer');
+    this.hands = $('hand-layer');
     this.ctx = this.canvas.getContext('2d');
     this.handCtx = this.hands.getContext('2d');
     this.shapes = build();

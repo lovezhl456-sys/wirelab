@@ -1,3 +1,4 @@
+import { $ } from '../../shared/dom.js';
 import { svg, clamp, distance, size } from '../geometry.js';
 import { types } from '../../workflow/graph.js';
 
@@ -29,9 +30,11 @@ function hitOnSegment(a, b, c) {
 
 // 玩法只借用当前图的坐标和真实线形。临时位移同时供节点、端口与软线绘制使用。
 export class Playground {
+  /** @type {() => void} */
+  onChange;
   constructor(board) {
     this.board = board;
-    this.world = document.getElementById('play-world');
+    this.world = $('play-world');
     this.surface = this.world.ownerSVGElement;
     this.mode = '';
     this.sound = true;

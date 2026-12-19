@@ -261,16 +261,20 @@ function strategyFrom(value) {
 }
 
 export class ConversationPlanner {
-  constructor({
-    memory = emptyMemory(),
-    cases = [],
-    log = [],
-    fixedPriority,
-    execution,
-    topic,
-    history = () => [],
-    onChange = _planner => {},
-  } = {}) {
+  /** @param {{memory?:ReturnType<typeof emptyMemory>, cases?:object[], log?:object[],
+   * fixedPriority?:string, execution?:{action?:string,step?:string,summary?:string,outcome?:string},
+   * topic?:string, history?:()=>object[], onChange?:(planner:ConversationPlanner)=>void}} [options] */
+  constructor(options = {}) {
+    const {
+      memory = emptyMemory(),
+      cases = [],
+      log = [],
+      fixedPriority,
+      execution,
+      topic,
+      history = () => [],
+      onChange = _planner => {},
+    } = options;
     this.memory = memory;
     this.fixedPriority = fixedPriority;
     this.execution = execution;
@@ -361,6 +365,7 @@ export class ConversationPlanner {
       prompt = '原申请关联' + current.item + '。请核对商品，另办退款请明确说明新申请。';
     if (prompt) observation.prompt = prompt;
     const preserve = prompt || observation.query || observation.issue;
+    /** @type {Record<string, string | number | boolean>} */
     const changes = preserve ? (facts.paused ? { paused: true } : {}) : { ...facts };
     if (prompt) {
       changes.pickOrder = selection.pickOrder;

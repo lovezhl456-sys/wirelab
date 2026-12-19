@@ -1,5 +1,4 @@
-import { $, el } from '../../shared/dom.js';
-import { box } from './controls.js';
+import { $, box, el, closestControl, htmlElements } from '../../shared/dom.js';
 import { icon } from '../../shared/icons.js';
 import { scenes, faultNames, productFor } from '../scenarios/routes.js';
 import { workflowOf } from '../engine/checkpoint.js';
@@ -57,7 +56,7 @@ export function setupScenes({ send, refresh, initial }) {
   const options = () => ({ entry, fault: select.value });
   function change(value) {
     entry = value;
-    for (const b of chooser.querySelectorAll('[data-scene]'))
+    for (const b of htmlElements(chooser, '[data-scene]'))
       b.setAttribute('aria-pressed', String(b.dataset.scene === entry));
     const direct = entry !== 'auto';
     $('lab-examples').hidden = direct;
@@ -78,7 +77,7 @@ export function setupScenes({ send, refresh, initial }) {
     refresh();
   }
   chooser.onclick = e => {
-    const b = e.target.closest('button[data-scene]');
+    const b = closestControl(e.target, 'button[data-scene]');
     if (b) change(b.dataset.scene);
   };
   select.onchange = () => {

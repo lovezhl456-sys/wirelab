@@ -176,7 +176,7 @@ export function createPointerHandlers(board) {
         board.playground.mode === 'notes'
           ? document.elementFromPoint(e.clientX, e.clientY)?.closest('.node')
           : null;
-      board.playground.move(pt, node?.dataset.id);
+      board.playground.move(pt, node?.getAttribute('data-id'));
     } else if (g.type === 'box') {
       g.point = pt;
       board.edit.box(g.anchor, pt);

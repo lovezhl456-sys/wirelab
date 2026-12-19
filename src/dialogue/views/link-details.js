@@ -23,7 +23,9 @@ export function renderLinkageDetail(edge, { $, turns, planLog, linkageRound, sel
       ? [...list.querySelectorAll('[data-entry]')].map(row => [row.dataset.entry, row.open])
       : []
   );
-  const focused = document.activeElement?.closest('#linkage-inspector-body [data-entry]')?.dataset.entry;
+  const focused = document.activeElement
+    ?.closest('#linkage-inspector-body [data-entry]')
+    ?.getAttribute('data-entry');
   list.dataset.key = key;
   list.dataset.signature = signature;
   panel.dataset.edgeType = edge;

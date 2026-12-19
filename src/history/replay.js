@@ -11,13 +11,13 @@ export class ReplayPanel {
     this.tab = 'input';
     this.mode = 'route';
     this.watched = new Set();
-    $('comparison-mode').onchange = e => {
-      this.mode = e.target.value;
+    $('comparison-mode').onchange = () => {
+      this.mode = $('comparison-mode').value;
       this.configure();
     };
     $('comparison-field-list').onchange = e => {
       const input = e.target;
-      if (input.type !== 'checkbox') return;
+      if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox') return;
       if (!input.value) this.watched.clear();
       else if (input.checked) this.watched.add(input.value);
       else this.watched.delete(input.value);
@@ -248,7 +248,8 @@ export class ReplayPanel {
       dual = !!this.history.right;
     $('archive-fields').classList.toggle('single-snapshot', !dual);
     $('diff-table').tHead.rows[0].cells[1].textContent = dual ? '运行 A' : '本次数据';
-    for (const key of ['input', 'output']) $('diff-' + key).setAttribute('aria-pressed', part === key);
+    for (const key of ['input', 'output'])
+      $('diff-' + key).setAttribute('aria-pressed', String(part === key));
     const body = document.createDocumentFragment();
     const row = (label, x, y, changed) => {
       const tr = document.createElement('tr');

@@ -1,5 +1,6 @@
 import { serviceScripts } from '../scenarios/scripts.js';
 // 客户只能使用自己的资料、披露记录和刚听到的公开回复。这里不引入工作流、策略与评分器。
+/** @type {{id:string, name:string, tag:string, description:string, number?:string}[]} */
 export const cards = [
   {
     id: 'crossOrder',

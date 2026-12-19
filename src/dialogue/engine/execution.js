@@ -1,4 +1,5 @@
 import { runService } from '../scenarios/services.js';
+export { deliverShipment } from '../scenarios/services.js';
 import { scenes, exchangeFor } from '../scenarios/routes.js';
 import { runNodes, executionDelay } from '../../workflow/runner.js';
 import { dialogueTrace, threshold, task } from '../../workflow/refund/binding.js';
@@ -8,12 +9,7 @@ import { refundGraph } from '../../workflow/refund/flow.js';
 
 import { fieldNames, stepLabels, valuesOf } from './planner.js';
 
-export const examples = [
-  { label: '提出退款', text: '收纳盒有裂痕，我想退 180 元，还没提供照片。' },
-  { label: '补充订单号', text: '订单号是 A2048，先按刚才说的金额处理。' },
-  { label: '补交凭证', text: '刚才那笔的破损照片已上传，请继续处理。' },
-  { label: '追问进度', text: '刚才那笔退款到哪了？' },
-];
+export { examples } from '../scenarios/routes.js';
 
 function allowedSteps(intent, fields, issue) {
   if (['policy', 'pause', 'conflict', 'withdrawPolicy', 'outside', 'editPolicy'].includes(intent))
@@ -149,7 +145,7 @@ export async function runDialogue({
   model,
   graph = refundGraph(),
   bound = false,
-  refundOrders,
+  refundOrders = undefined,
   current = () => memory,
   fast = false,
   onStage = _event => {},
@@ -239,22 +235,24 @@ export async function runDialogue({
       : await execute(step, context, observation, signal, graph, nodes, round, origins, fast, refundOrders);
     if (route && current().tasks?.request !== route.request && route.kind !== 'shipping')
       throw Error('当前任务已切换，未提交过期操作。');
+    const effect = 'effect' in result ? result.effect : undefined;
+    const caseId = 'caseId' in result ? result.caseId : undefined;
     add('workflow', '运行工作流', result.outcome || result.options[0].label, {
       nodes,
       outcome: result.outcome,
       options: result.options,
-      caseId: result.caseId,
+      caseId,
       step,
-      effect: result.effect,
-      graph: result.graph,
+      effect,
+      graph: 'graph' in result ? result.graph : undefined,
     });
     const feedback = {
       step,
       request: route?.request,
-      effect: result.effect,
+      effect,
       outcome: result.outcome,
-      cases: result.cases,
-      caseId: result.caseId,
+      cases: 'cases' in result ? result.cases : undefined,
+      caseId,
       query,
     };
     if (result.outcome) onWorkflow(feedback);

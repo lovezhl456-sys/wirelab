@@ -38,9 +38,11 @@ export const lessons = {
 
 for (const lesson of Object.values(lessons)) {
   const [, , color, level] = topics[lesson.topic];
-  lesson.level = level;
-  lesson.color ??= color;
-  lesson.time ??= Math.max(20, lesson.steps.length * 10) + ' 秒';
+  Object.assign(lesson, {
+    level,
+    color: 'color' in lesson ? lesson.color : color,
+    time: 'time' in lesson ? lesson.time : Math.max(20, lesson.steps.length * 10) + ' 秒',
+  });
 }
 
 const topicIds = Object.keys(topics);

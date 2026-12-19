@@ -27,8 +27,8 @@ export class SubflowPanel {
     $('subflow-runs-tab').onclick = () => this.tab('runs');
     $('subflow-versions-tab').onclick = () => this.tab('versions');
     $('subflow-close').onclick = () => this.dialog.close();
-    $('subflow-pick').onchange = e => {
-      this.chosen = e.target.value;
+    $('subflow-pick').onchange = () => {
+      this.chosen = $('subflow-pick').value;
       this.clearSelection();
       this.render();
     };
@@ -77,7 +77,7 @@ export class SubflowPanel {
     $('subflow-pick').parentElement.hidden = true;
     $('subflow-info').textContent = '正在读取…';
     for (const id of ['runs', 'versions'])
-      $('subflow-' + id + '-tab').setAttribute('aria-pressed', id === mode);
+      $('subflow-' + id + '-tab').setAttribute('aria-pressed', String(id === mode));
     this.render();
   }
   changed() {
@@ -259,7 +259,7 @@ export class SubflowPanel {
       $('sub-break-data').textContent = JSON.stringify(hit.data, null, 2);
     }
     $('subflow-view').hidden = !detail;
-    $('subflow-svg').hidden = !graph;
+    $('subflow-svg').toggleAttribute('hidden', !graph);
     $('subflow-map-tools').hidden = !graph;
     $('subflow-replay').hidden = !detail?.run || !graph || !!detail.live || detail.run.kind === 'node-test';
     const clock = detail?.live && currentClock(this.b);
@@ -318,7 +318,7 @@ export class SubflowPanel {
           (s.end == null && !d.live ? '未完成' : s.status)
       );
       btn.type = 'button';
-      btn.setAttribute('aria-pressed', s === selected);
+      btn.setAttribute('aria-pressed', String(s === selected));
       btn.onclick = () => {
         this.node = s.node;
         this.stepVisit = i;

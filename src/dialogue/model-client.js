@@ -111,7 +111,6 @@ export async function invokeModel(role, input, modelId, signal) {
       }).catch(() => {});
     if (signal.aborted) signal.throwIfAborted();
     const failure = new Error(timed.aborted ? '等待' + roles[role] + '超时。' : error.message);
-    failure.remote = remote;
-    throw failure;
+    throw Object.assign(failure, { remote });
   }
 }

@@ -138,7 +138,8 @@ export function createMenu({ dialog, order, progressOf, openCourse, exit, initia
       const ids = order.filter(matches);
       for (const { b, topic, group } of tabs)
         b.setAttribute('aria-pressed', String(topic === category && group === level));
-      for (const b of grade.children) b.setAttribute('aria-pressed', String(b.dataset.level === level));
+      for (const b of grade.querySelectorAll('button'))
+        b.setAttribute('aria-pressed', String(b.dataset.level === level));
       reset.hidden = !category && !filter && !query && !level;
       summary.textContent =
         (category ? topics[category][0] : level || '全部课程') + ' · ' + ids.length + ' 课';
@@ -185,7 +186,7 @@ export function createMenu({ dialog, order, progressOf, openCourse, exit, initia
     if (!dialog.open) dialog.showModal();
     if (dialog.open) {
       const current = grid.querySelector('[data-course="' + last + '"]');
-      (current || search).focus({ preventScroll: true });
+      (current instanceof HTMLElement ? current : search).focus({ preventScroll: true });
       current?.scrollIntoView({ block: 'nearest' });
     }
   };

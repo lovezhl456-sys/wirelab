@@ -1,4 +1,4 @@
-import { el } from '../shared/dom.js';
+import { el, htmlElements } from '../shared/dom.js';
 import { button, glyph, closeButton, progress } from './controls.js';
 import { createMenu } from './menu.js';
 import { lessons, courseOrder, progressKey, readProgress } from './catalog.js';
@@ -50,7 +50,7 @@ export function openGuide(preferred, trigger, course, workspace) {
   };
   dialog.onkeydown = event => {
     if (event.key !== 'Tab') return;
-    const items = [...dialog.querySelectorAll('button:enabled,input:enabled,select:enabled')].filter(
+    const items = [...htmlElements(dialog, 'button:enabled,input:enabled,select:enabled')].filter(
       el => el.getClientRects().length
     );
     const first = items[0],
@@ -146,7 +146,7 @@ export function openGuide(preferred, trigger, course, workspace) {
         return;
       }
       if (key === 'Tab') {
-        const items = [...coach.querySelectorAll('button:enabled')];
+        const items = [...htmlElements(coach, 'button:enabled')];
         const i = items.indexOf(event.target);
         items[(i + (event.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
       } else if (coach.contains(event.target)) return;
@@ -178,7 +178,7 @@ export function openGuide(preferred, trigger, course, workspace) {
       tools.removeAttribute('aria-busy');
       message('这一步没有完成', reason || '练习尚未就绪，请重试。', true);
       tools.replaceChildren(button('重试本步', retry, 'guide-primary'), button('课程目录', menu));
-      tools.firstChild.focus({ preventScroll: true });
+      tools.querySelector('button').focus({ preventScroll: true });
     }
     function done() {
       const skipped = p.skipped.length;
@@ -234,7 +234,7 @@ export function openGuide(preferred, trigger, course, workspace) {
       pause: menu,
       busy: value => {
         tools.setAttribute('aria-busy', String(value));
-        for (const b of tools.children) b.disabled = value;
+        for (const b of tools.querySelectorAll('button')) b.disabled = value;
       },
       rewind: n => begin(id, { step: n, skipped: p.skipped.filter(v => v < n) }, review),
       hint: (msg, warning = false) => {
@@ -278,6 +278,6 @@ export function openGuide(preferred, trigger, course, workspace) {
   }
   menu();
   const focus = dialog.querySelector(course ? '[data-course="' + course + '"]' : '[data-course]');
-  focus?.focus({ preventScroll: true });
+  if (focus instanceof HTMLElement) focus.focus({ preventScroll: true });
   if (course) focus.scrollIntoView({ block: 'nearest' });
 }

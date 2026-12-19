@@ -1,3 +1,4 @@
+import { htmlElements } from '../shared/dom.js';
 import { endpoint } from '../canvas/geometry.js';
 import {
   reducedMotion,
@@ -130,7 +131,7 @@ export async function startTour(guide, api) {
   }
   function restrict() {
     // 只让当前操作进入键盘顺序，不让 Tab 改动旁边的模板、模型或样本。
-    for (const el of document.querySelectorAll(controls)) {
+    for (const el of htmlElements(document, controls)) {
       if (coach.contains(el)) continue;
       const active = (step ? area.contains(el) || el === end : reviewable(el)) || el.matches(closeButtons);
       el.tabIndex = active ? 0 : -1;
@@ -508,14 +509,14 @@ export async function startTour(guide, api) {
         else guide.exit();
       }
       if (e.key !== 'Tab') return;
-      const buttons = [...coach.querySelectorAll('button:enabled')].filter(b => b.getClientRects().length);
+      const buttons = [...htmlElements(coach, 'button:enabled')].filter(b => b.getClientRects().length);
       buttons.sort(
         (a, b) =>
           Number(!a.closest('.guide-actions')) - Number(!b.closest('.guide-actions')) ||
           Number(a.matches('.guide-skip')) - Number(b.matches('.guide-skip'))
       );
       const modal = openDialog();
-      const fields = step ? [target, end] : [...document.querySelectorAll(controls)].filter(reviewable);
+      const fields = step ? [target, end] : [...htmlElements(document, controls)].filter(reviewable);
       const items = [
         ...fields.filter(
           el => el && !el.disabled && el.getClientRects().length && (!modal || modal.contains(el))

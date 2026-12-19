@@ -9,7 +9,7 @@ export function showBinding($, binding) {
     info.textContent = binding.error;
     return;
   }
-  if (binding.id) document.querySelector('.lab-nav [aria-current]').href = location.href;
+  if (binding.id) document.querySelector('.lab-nav [aria-current]').setAttribute('href', location.href);
   $('lab-origin').textContent = binding.id ? '来自画布 · 快照 ' + binding.id.slice(0, 8) : '内置示例';
   $('lab-limit').textContent = '退款核验阈值 ' + threshold(binding.graph) + ' 元';
   const addChildren = (graph, path = []) => {

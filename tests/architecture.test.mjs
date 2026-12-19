@@ -1,3 +1,4 @@
+import { output, pageTypes } from '../scripts/page-types.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { posix, sep } from 'node:path';
@@ -13,7 +14,9 @@ const modules = readdirSync(new URL('src/', root), { recursive: true })
 
 // 本项目只有相对路径的静态导入和字面量 import()，两种依赖都要检查。
 function dependencies(file) {
-  const imports = read(file).matchAll(/\b(?:from\s+|import\s*(?:\(\s*)?)['"]([^'"]+)['"]/g);
+  // JSDoc 中的类型引用不会触发浏览器请求。
+  const source = read(file).replace(/\/\*\*[\s\S]*?\*\//g, '');
+  const imports = source.matchAll(/\b(?:from\s+|import\s*(?:\(\s*)?)['"]([^'"]+)['"]/g);
   return Array.from(imports, ([, path]) => {
     assert.match(path, /^\.\.?\//, file + ' 需要使用相对模块路径 ' + path);
     const target = posix.join(posix.dirname(file), path);
@@ -81,4 +84,8 @@ test('工作流与通用层不依赖界面，业务模块不反向依赖教程�
       if (owner === 'workflow') assert.equal(dep, 'src/shared/session.js');
     }
   }
+});
+
+test('页面控件的标签与类型声明一致', () => {
+  assert.equal(readFileSync(output, 'utf8'), pageTypes(), '请运行 node scripts/page-types.mjs');
 });

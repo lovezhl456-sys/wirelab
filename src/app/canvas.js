@@ -1,6 +1,7 @@
+import '../../vendor/rete-2.0.5.min.js';
+import { elementsIn } from '../shared/dom.js';
 import { bindTheme } from '../shared/theme.js';
 import { refundSamples } from '../workflow/refund/flow.js';
-import { RefundSession } from '../refund/session.js';
 import { Board } from '../canvas/board.js';
 import { icon } from '../shared/icons.js';
 import { bindProjects } from './projects.js';
@@ -10,19 +11,38 @@ import { SubflowWorkspace } from '../subflow/workspace.js';
 import { CanvasDrafts } from '../canvas/drafts.js';
 import { EdgeBreakpoints } from '../canvas/breakpoints.js';
 import { example } from '../workflow/graph.js';
-import { WorkflowStudio } from '../studio/controller.js';
 import { setupPlay } from '../canvas/effects/controls.js';
 
 export async function mount(session) {
   const { course: practice, params, signal } = session;
   const root = document.body;
-  const $ = id => root.querySelector('#' + id);
+  const $ = elementsIn(root);
   const setStatus = message => {
     $('status').textContent = message;
   };
   const board = new Board(initialEffects(), setStatus, session);
+  // 退款、历史与工作流工具共享运行状态。同一画布只初始化一套，练习拥有独立实例。
+  let loadingWorkflow;
+  board.prepareWorkflow = () => {
+    if (board.studio) return Promise.resolve();
+    return (loadingWorkflow ??= mountWorkflow().finally(() => {
+      loadingWorkflow = null;
+    }));
+  };
+
+  async function mountWorkflow() {
+    const [{ RefundSession }, { WorkflowStudio }] = await Promise.all([
+      import('../refund/session.js'),
+      import('../studio/controller.js'),
+    ]);
+    signal.throwIfAborted();
+    if (!root.isConnected || board.suspended) throw Error('请回到当前画布后重试。');
+    board.refund ??= new RefundSession(board);
+    board.studio = new WorkflowStudio(board);
+  }
+
   function chromeIcons() {
-    document.querySelectorAll('i[data-icon]').forEach(i => (i.innerHTML = icon(i.dataset.icon)));
+    document.querySelectorAll('i[data-icon]').forEach(i => (i.innerHTML = icon(i.getAttribute('data-icon'))));
   }
   $('drop-create').onclick = () => board.connections.createAtDrop();
   $('drop-cancel').onclick = () => board.connections.dismissDrop();
@@ -39,7 +59,7 @@ export async function mount(session) {
       if (!root.isConnected || e.defaultPrevented) return;
       if (
         document.querySelector('dialog[open],.workspace.history-open') ||
-        e.target.closest('input,select,textarea')
+        (e.target instanceof Element && e.target.closest('input,select,textarea'))
       )
         return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -83,7 +103,10 @@ export async function mount(session) {
     board,
     refundSamples,
     async suspend(token) {
-      await session.settled(() => board.busy || board.autosave?.loading || board.studio?.exampleJob, token);
+      await session.settled(
+        () => loadingWorkflow || board.busy || board.autosave?.loading || board.studio?.exampleJob,
+        token
+      );
       board.autosave?.flush();
       // 退款工作流和单节点运行互斥。保留原先的断点与暂停状态，只恢复本次主动暂停的时钟。
       const history = board.refund?.route.history;
@@ -106,12 +129,13 @@ export async function mount(session) {
   };
 
   async function openInitialGraph() {
-    board.refund = new RefundSession(board);
     board.lab = new NodeLab(board);
     board.subflows = new SubflowWorkspace(board);
     board.autosave = new CanvasDrafts(board);
     board.edgeBreaks = new EdgeBreakpoints(board);
     await board.lab.init();
+    if (practice || params.get('flow') === 'refund' || params.has('fork') || params.has('studio'))
+      await board.prepareWorkflow();
     const navigation = {
       boot: true,
       path: params.has('subflow') ? [params.get('subflow')] : undefined,
@@ -124,13 +148,25 @@ export async function mount(session) {
     else await board.autosave.open('canvas', () => example(board.mobile), '画布就绪', navigation);
     signal.throwIfAborted();
     setupPlay(board);
-    board.studio = new WorkflowStudio(board);
-    $('load-refund').disabled = false;
+    const launch = $('load-refund');
+    launch.disabled = false;
+    launch.onclick = async () => {
+      launch.disabled = true;
+      try {
+        await board.prepareWorkflow();
+        signal.throwIfAborted();
+        await board.refund.load();
+      } catch {
+        if (!signal.aborted) setStatus('退款流程加载失败，请再点一次「试玩完整退款流程」。');
+      } finally {
+        launch.disabled = false;
+      }
+    };
     if (params.has('studio')) {
       await board.studio.open(params.get('studio'));
       board.fit();
     }
-    if (board.refund.visible && params.get('history') === '1') await board.refund.route.history.open();
+    if (board.refund?.visible && params.get('history') === '1') await board.refund.route.history.open();
     else if (params.has('subflow')) {
       const id = params.get('subflow'),
         tab = params.get('subview');

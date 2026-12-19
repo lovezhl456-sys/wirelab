@@ -9,6 +9,10 @@ const editable = new Set(['route', 'knob', 'group']);
 const analysisModes = new Set(['matrix', 'timeline', 'sankey']);
 const runModes = new Set(['tokens', 'stream', 'pins', 'rules']);
 export class WorkflowStudio {
+  /** @type {import('./canvas-tools.js').CanvasTools} */
+  canvas;
+  /** @type {import('./analysis.js').HistoryTools} */
+  analysis;
   constructor(b) {
     this.b = b;
     this.inspection = createInspection(this);
@@ -27,6 +31,7 @@ export class WorkflowStudio {
     this.mode = null;
     const picker = $('studio-picker'),
       cards = $('studio-cards');
+    cards.replaceChildren();
     for (const section of new Set(features.map(f => f[3]))) {
       const group = document.createElement('optgroup');
       group.label = section;
@@ -61,8 +66,9 @@ export class WorkflowStudio {
       });
     }
     $('archive-svg').addEventListener('click', e => {
+      if (!(e.target instanceof Element)) return;
       const edge = e.target.closest('.historical-edge');
-      if (this.mode === 'lens' && edge) {
+      if (this.mode === 'lens' && edge instanceof SVGElement) {
         this.h.replay.stop();
         this.h.inspect(edge.dataset.from);
         if (['evidence', 'risk'].includes(edge.dataset.from)) {
@@ -78,9 +84,12 @@ export class WorkflowStudio {
           !b.suspended &&
           this.mode === 'marks' &&
           /^[1-9]$/.test(e.key) &&
+          e.target instanceof Element &&
           !e.target.closest('input,textarea,select,[contenteditable=true],dialog')
-        )
-          document.querySelector('[data-bookmark="' + e.key + '"]')?.click();
+        ) {
+          const target = document.querySelector('[data-bookmark="' + e.key + '"]');
+          if (target instanceof HTMLButtonElement) target.click();
+        }
       },
       { signal: b.session.signal }
     );
@@ -229,11 +238,11 @@ export class WorkflowStudio {
           'manual',
           action('手动放行汇合入边', btn => {
             this.stopManual = !this.stopManual;
-            btn.setAttribute('aria-pressed', this.stopManual);
+            btn.setAttribute('aria-pressed', String(this.stopManual));
             if (!this.stopManual) this.releaseGates();
           })
         );
-        toggle.setAttribute('aria-pressed', this.stopManual);
+        toggle.setAttribute('aria-pressed', String(this.stopManual));
         c.append(toggle);
       }
       this.tokenStatus();

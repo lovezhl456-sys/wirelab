@@ -311,10 +311,11 @@ export const canvasCourses = {
     ],
     {
       prepare: () => {
-        document.querySelector('[data-fx=particles]').click();
+        const particles = document.querySelector('[data-fx=particles]');
+        if (particles instanceof HTMLButtonElement) particles.click();
         for (const id of ['arc-enabled', 'handshake']) {
           const el = document.getElementById(id);
-          if (el.checked) el.click();
+          if (el instanceof HTMLInputElement && el.checked) el.click();
         }
       },
     }

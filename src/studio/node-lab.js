@@ -3,7 +3,6 @@ import { refundGraph, refundHints } from '../workflow/refund/flow.js';
 import { snapshot, types, edgesBy } from '../workflow/graph.js';
 import { controlTypes, configFor } from '../workflow/node-types.js';
 import { labExample, childExample } from '../workflow/examples.js';
-import { runNodes, sampleData, waitForChoice } from '../workflow/runner.js';
 import { DebugClock } from '../workflow/debug-clock.js';
 import { workspaceOf } from '../subflow/versions.js';
 
@@ -105,14 +104,14 @@ export class NodeLab {
       caption = document.createElement('span');
     const input = document.createElement(kind === 'select' ? 'select' : 'input');
     caption.textContent = title;
-    if (kind === 'select') {
+    if (input instanceof HTMLSelectElement) {
       for (const [value, text] of Object.entries(options)) input.add(new Option(text, value));
     } else {
       input.type = kind;
       if (kind === 'number') {
         input.min = options;
         input.max = max;
-        input.step = 1;
+        input.step = '1';
       }
     }
     input.value = n.config?.[key] ?? defaultValue;
@@ -224,6 +223,8 @@ export class NodeLab {
       },
       choose: async (n, status, choices, scope) => {
         io.node(n, status, scope);
+        const { waitForChoice } = await import('../workflow/runner.js');
+        check();
         const [value] = await waitForChoice(signal, choices, (text, fn, port) =>
           action(text, fn, n, scope, port)
         );
@@ -250,10 +251,12 @@ export class NodeLab {
     try {
       const path = b.subflows.editPath(),
         graph = b.subflows.versions.resolve(snapshot(b.graph), path, b.mobile);
+      const { runNodes, sampleData } = await import('../workflow/runner.js');
+      io.check();
       let ids = [n.id];
       this.executionGraph = graph;
       if (graph.nodes.some(node => node.type === 'subflow')) {
-        const { observeLab } = await import('../subflow/trace.js');
+        const [{ observeLab }] = await Promise.all([import('../subflow/trace.js'), b.prepareWorkflow()]);
         io.check();
         recording = observeLab(io, path[0], path.slice(1), b.refund.route.store, () => b.subflows.changed());
         this.record = recording.record;
@@ -377,7 +380,7 @@ export class NodeLab {
     if (!this.parents.length && scene === 'canvas') return b.reset();
     let initial;
     if (this.parents.length) initial = childExample(b.mobile);
-    else if (b.refund.forks.active) initial = structuredClone(b.refund.forks.active.editor);
+    else if (b.refund?.forks.active) initial = structuredClone(b.refund.forks.active.editor);
     else if (scene === 'refund') initial = refundGraph();
     else if (scene?.startsWith('lab/')) initial = labExample(scene.slice(4), b.mobile);
     else return b.reset();

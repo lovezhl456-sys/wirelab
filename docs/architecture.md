@@ -32,6 +32,14 @@
 - 新课程放到对应课程文件，给每一步提供 `test`，检查实际结果。录入字段要验证最终值，异步操作要等结果写回。给 [教程测试](../tests/tutorial.test.mjs) 和 [浏览器用例](../tests/browser/center.mjs) 添加相应覆盖。
 - 样本放在 [fixtures/](../fixtures/)，静态标记放在 [assets/](../assets/)。第三方组件和许可保留在 [vendor/](../vendor/)。格式化遵循仓库的 Prettier 配置，排除第三方文件、样本和既有验收结果。
 
+## 首屏加载与类型检查
+
+- 画布加载 Rete 和基础编辑工具。首次进入退款流程、工作流工具或查看子流程记录时，由 [画布入口](../src/app/canvas.js) 共享一次加载。直达退款、工具和分支的链接会提前准备需要的模块。节点实验台运行前才加载执行器。
+- 对话页先显示会话规划、消息和联动图。第一次发送时再加载执行器，选择「模型工作流」时才加载模型接口。加载失败会保留输入，不新增对话记录。
+- [首屏回归](../tests/browser/startup.mjs)用独立浏览器上下文统计两个默认页面到网络空闲前的脚本请求。画布上限 40 个，对话页上限 30 个。用例同时检查不应提前加载的模块、首次打开工具和失败后重试。新增脚本时先核对它是否属于首屏。
+- [jsconfig.json](../jsconfig.json) 用 TypeScript 检查原生 JS。用已有 TypeScript 5.9.3 运行 \`tsc -p jsconfig.json\`，不生成产物。更改页面静态控件的 ID 或标签后，运行 \`node scripts/page-types.mjs\` 同步[控件声明](../types/page-elements.d.ts)。结构测试会检测遗漏。
+- 第三方连线和手套绘制函数的接口声明放在对应 JS 旁边。物理引擎的[上游源码](../vendor/upstream/aemotion-physics.ts)单独保存，避免同名 TS 源码覆盖[浏览器实际加载的 JS](../vendor/aemotion-physics.js)。保持上游文件和原许可完整。
+
 ## 验证改动
 
 在仓库根目录运行以下命令。第一条只检查模块与入口，第二条执行全部单元测试。
@@ -41,13 +49,14 @@ node --test tests/architecture.test.mjs
 node --test tests/*.test.mjs
 ```
 
-[浏览器验收脚本](../tests/browser/)通过 [review/run.mjs](../review/run.mjs) 启动。先启动本地静态服务，根据修改范围选择分组。以下命令依次验证画布编辑、教程隔离、桌面自动演示和触屏手动操作。
+[浏览器验收脚本](../tests/browser/)通过 [review/run.mjs](../review/run.mjs) 启动。先启动本地静态服务，根据修改范围选择分组。以下命令依次验证首屏加载、画布编辑、教程隔离、桌面自动演示和手动操作。
 
 ```sh
+node review/run.mjs check startup
 node review/run.mjs check editor
 node review/run.mjs check inline
 node review/run.mjs check center
-node review/run.mjs check manual-touch
+node review/run.mjs check manual
 ```
 
 默认站点为 `http://127.0.0.1:8000/`。用 `WIRELAB_URL` 指定其他入口，保留末尾斜杠。浏览器依赖、旧版本迁移和性能测试见[验收说明](../review/审查整改与验收.md)。[历史报告](../review/results/)只描述当时的版本。

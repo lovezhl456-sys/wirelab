@@ -102,6 +102,7 @@ export const parcels = {
     },
   ],
 };
+/** @type {[string, RegExp][]} */
 const specs = [
   ['海盐蓝', /蓝/],
   ['森林绿', /绿/],
@@ -361,3 +362,10 @@ export function serviceUpdate(before, after, kind) {
   }
   return { tasks: { ...after, [kind]: { ...after[kind], origins } }, delta };
 }
+
+export const examples = [
+  { label: '提出退款', text: '收纳盒有裂痕，我想退 180 元，还没提供照片。' },
+  { label: '补充订单号', text: '订单号是 A2048，先按刚才说的金额处理。' },
+  { label: '补交凭证', text: '刚才那笔的破损照片已上传，请继续处理。' },
+  { label: '追问进度', text: '刚才那笔退款到哪了？' },
+];

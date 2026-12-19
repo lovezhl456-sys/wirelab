@@ -1,7 +1,5 @@
+/// <reference path="../../types/browser.d.ts" />
 import { controlTypes, outputSlots } from './node-types.js';
-const { NodeEditor, ClassicPreset } = window.Rete;
-const socket = new ClassicPreset.Socket('客服流程');
-
 export const types = {
   ...controlTypes,
   message: { title: '客户消息', role: '对话入口', icon: 'message', tone: 'teal' },
@@ -99,6 +97,8 @@ export const canConnect = (nodes, edges, from, to, key = 'out') =>
   !connectionIssue(nodes, edges, from, to, key);
 // 用一个暂存的 Rete NodeEditor 组装完整变更，成功后再把新图交给界面。
 export async function buildGraph(data) {
+  const { NodeEditor, ClassicPreset } = window.Rete;
+  const socket = new ClassicPreset.Socket('客服流程');
   const editor = new NodeEditor();
   const records = new Map();
   for (const item of data.nodes) {

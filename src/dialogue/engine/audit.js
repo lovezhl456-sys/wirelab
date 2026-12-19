@@ -39,8 +39,9 @@ const caseFields = ['order', 'id', 'amount', 'status', 'canWithdraw', 'evidence'
 const business = c => Object.fromEntries(caseFields.filter(k => c[k] != null).map(k => [k, c[k]]));
 export function changesBetween(before, after, round) {
   if (!Array.isArray(before) || !Array.isArray(after)) return null;
-  const prior = new Map(before.map(c => [c.id, c])),
-    changes = [];
+  const prior = new Map(before.map(c => [c.id, c]));
+  /** @type {{op:'create'|'update'|'delete'|'exchange'|'alterTrade'|'deleteTrade', before?:object, after?:object}[]} */
+  const changes = [];
   for (const item of after) {
     const old = prior.get(item.id);
     prior.delete(item.id);

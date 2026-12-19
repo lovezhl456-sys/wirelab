@@ -42,7 +42,7 @@ export function mountGraph(board) {
       el.append(open);
     }
     const free = !board.connectedNodes.has(n.id);
-    el.dataset.free = free;
+    el.dataset.free = String(free);
     el.querySelector('small').textContent =
       free && !controlTypes[n.type] ? '游离 · 可接入' : n.config?.caption || def.role;
     for (const [key, socket] of Object.entries({ ...n.inputs, ...n.outputs })) {

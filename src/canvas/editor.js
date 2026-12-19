@@ -1,3 +1,4 @@
+import { $, closestControl } from '../shared/dom.js';
 import { types, snapshot, uid, splitEdge } from '../workflow/graph.js';
 import { svg, size, openInsertionSpace, nearestPoint, measurePath, overlaps, crosses } from './geometry.js';
 
@@ -6,13 +7,13 @@ export class EditTools {
     this.board = board;
     this.multiNodes = new Set();
     this.multiEdges = new Set();
-    this.bar = document.getElementById('edit-tools');
+    this.bar = $('edit-tools');
     this.bar.onclick = event => {
-      const button = event.target.closest('[data-action]');
+      const button = closestControl(event.target, '[data-action]');
       if (button) this.act(button.dataset.action);
     };
     this.layer = svg('g', { class: 'edit-handles' });
-    document.getElementById('handle-surface').append(this.layer);
+    $('handle-surface').append(this.layer);
   }
   get edge() {
     return this.board.graph?.edges.find(e => e.id === this.board.selectedEdge);
@@ -88,8 +89,8 @@ export class EditTools {
     if (key !== this.barKey) {
       this.barKey = key;
       this.bar.hidden = !type;
-      document.getElementById('board-hint').hidden = !!type;
-      document.getElementById('selection-name').textContent = total
+      $('board-hint').hidden = !!type;
+      $('selection-name').textContent = total
         ? '已选 ' + total + ' 项'
         : n
           ? types[n.type].title
@@ -107,7 +108,7 @@ export class EditTools {
             : type === 'knot'
               ? 'delete clear'
               : 'clear';
-      for (const button of this.bar.querySelectorAll('[data-action]')) {
+      for (const button of this.bar.querySelectorAll('button')) {
         button.hidden =
           button.dataset.action === 'open-child'
             ? type !== 'node' || n.type !== 'subflow' || b.tool !== 'select'

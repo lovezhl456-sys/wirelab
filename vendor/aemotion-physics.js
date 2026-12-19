@@ -1,4 +1,4 @@
-// AEmotionStudio · GPL-3.0-or-later. 2026-12-06: stripped types and mapped host imports. Original source: aemotion-physics.ts.
+// AEmotionStudio · GPL-3.0-or-later. 2026-12-06: stripped types and mapped host imports. Original source: upstream/aemotion-physics.ts.
 import { L } from './physics-host.js';
 import { live, wake } from './physics-host.js';
 const PROFILES = {

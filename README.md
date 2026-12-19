@@ -219,4 +219,4 @@ WIRELAB_COURSES=wire,insert,breakpoint node review/run.mjs check manual
 
 本地启动后，可直达[并行令牌](http://127.0.0.1:8000/?flow=refund&studio=tokens)、[命中规则](http://127.0.0.1:8000/?flow=refund&studio=rules)或[样本矩阵](http://127.0.0.1:8000/?flow=refund&studio=matrix)。每项工具内都附有 GitHub 原作链接。
 
-回归测试可在仓库根目录运行 `node --test tests/*.test.mjs`。基线、浏览器验收和复测方法记录在[审查整改与验收](review/审查整改与验收.md)中。
+类型检查、控件声明和首屏加载预算见[代码导航](docs/architecture.md#首屏加载与类型检查)。回归测试可在仓库根目录运行 `node --test tests/*.test.mjs`。基线、浏览器验收和复测方法记录在[审查整改与验收](review/审查整改与验收.md)中。

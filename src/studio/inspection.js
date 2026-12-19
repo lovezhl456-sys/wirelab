@@ -184,7 +184,9 @@ export function createInspection(studio) {
     body.append(el('small', id === 'reply' ? '已存回执 · 模拟打字回放' : '本轮输出'), out);
     let note;
     if (studio.h.opened) {
-      const node = [...$('archive-svg').querySelectorAll('[data-node]')].find(n => n.dataset.node === id);
+      const node = [...$('archive-svg').querySelectorAll('[data-node]')].find(
+        n => n.getAttribute('data-node') === id
+      );
       if (node) {
         note = svg('text', { x: 5, y: 87, class: 'history-callout' });
         node.append(note);

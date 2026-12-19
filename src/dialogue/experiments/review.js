@@ -144,7 +144,7 @@ export function editSample(studio, run, existing, id, onSave) {
   const data = existing || sampleOf(run, run.name);
   const { content } = studio.page('标注对话样本', 'evaluation'),
     name = input(data.name);
-  const confirm = input();
+  const confirm = el('input');
   confirm.type = 'checkbox';
   const approval = el('label', null, 'review-approve');
   approval.append(confirm, '已逐轮核准预期和业务写入要求');

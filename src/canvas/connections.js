@@ -212,11 +212,11 @@ export function createConnections(board) {
   }
   function dismissDrop() {
     board.drop = null;
-    document.getElementById('drop-menu').hidden = true;
+    $('drop-menu').hidden = true;
   }
   function offerDrop(origin, point) {
-    const menu = document.getElementById('drop-menu'),
-      select = document.getElementById('drop-type');
+    const menu = $('drop-menu'),
+      select = $('drop-type');
     select.replaceChildren();
     for (const [type, def] of Object.entries(types)) {
       if ((origin.dir === 'out' && type === 'message') || (origin.dir === 'in' && type === 'reply')) continue;
@@ -233,7 +233,7 @@ export function createConnections(board) {
   function createAtDrop() {
     if (!board.drop || board.busy) return;
     const { origin, point } = board.drop,
-      type = document.getElementById('drop-type').value;
+      type = $('drop-type').value;
     if (!board.graph.byId.has(origin.id)) {
       dismissDrop();
       return;

@@ -1,4 +1,4 @@
-import { $ } from '../shared/dom.js';
+import { $, closestControl } from '../shared/dom.js';
 import { snapshot, types } from '../workflow/graph.js';
 import { DebugClock } from '../workflow/debug-clock.js';
 import { RefundRoute } from './route.js';
@@ -11,6 +11,8 @@ import { RefundForks } from './forks.js';
 const name = n => n.label || types[n.type].title;
 const waitText = '等待客户发送消息';
 export class RefundSession {
+  /** @type {(signal:AbortSignal) => Promise<void>} */
+  practiceWait;
   constructor(board) {
     this.board = board;
     this.active = new Map();
@@ -44,7 +46,6 @@ export class RefundSession {
       }
     };
     $('use-dialogue').onclick = () => this.openDialogue();
-    $('load-refund').onclick = () => this.load();
     $('chat-compose').onsubmit = e => {
       e.preventDefault();
       this.run();
@@ -52,7 +53,7 @@ export class RefundSession {
     $('refund-stop').onclick = () => this.stop('已停止，可修改留言后重新运行。');
     $('refund-follow').onchange = () => this.follow();
     $('chat-compose').addEventListener('click', e => {
-      const button = e.target.closest('[data-refund-sample]');
+      const button = closestControl(e.target, '[data-refund-sample]');
       if (button) {
         $('refund-input').value = refundSamples[button.dataset.refundSample];
         $('refund-input').focus();
@@ -90,7 +91,8 @@ export class RefundSession {
     }
   }
   chatBusy(busy) {
-    for (const el of $('chat-compose').querySelectorAll('button,textarea')) el.disabled = busy;
+    for (const el of $('chat-compose').querySelectorAll('button,textarea'))
+      el.toggleAttribute('disabled', busy);
   }
   chatLine(who, body) {
     $('chat-welcome')?.remove();

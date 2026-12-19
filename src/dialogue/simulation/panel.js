@@ -111,7 +111,7 @@ export function setupView(content, { id, config, onStart, onCompare }) {
   function render() {
     const id = choose.value;
     const service = !!cards.find(c => c.id === id)?.number;
-    for (const b of groups.children)
+    for (const b of groups.querySelectorAll('button'))
       b.setAttribute('aria-pressed', String(b.dataset.group === (service ? 'services' : 'refund')));
     for (const [index, b] of buttons.entries()) {
       b.hidden = !!cards[index].number !== service;

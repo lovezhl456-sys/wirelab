@@ -1,7 +1,9 @@
 // 模板编辑、发布检查和实际执行共享同一种占位符语法。位置使用输入框的 UTF-16 偏移。
 export function inspectTemplate(pattern, hasField) {
-  const issues = [],
-    tokens = [];
+  /** @type {{start:number, end:number, message:string, key?:string, empty?:boolean}[]} */
+  const issues = [];
+  /** @type {{start:number, end?:number, closed?:boolean, key?:string}[]} */
+  const tokens = [];
   for (const match of pattern.matchAll(/\{\{|\}\}/g)) {
     const start = match.index,
       last = tokens.at(-1);
@@ -38,14 +40,14 @@ export function renderTemplate(pattern, data, node, scope) {
       }
     }
     const error = new Error((node.label || '模板转换') + ' · ' + issues.map(v => v.message).join('，'));
-    error.templateProblem = {
+    const templateProblem = {
       ids: [...scope.map(n => n.id), node.id],
       names: [...scope.map(n => n.label || n.id), node.label || node.id],
       pattern,
       issues,
       fields: Object.keys(data).filter(k => data[k] != null),
     };
-    throw error;
+    throw Object.assign(error, { templateProblem });
   }
   let text = '',
     cursor = 0;

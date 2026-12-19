@@ -1,4 +1,4 @@
-import { $, el } from '../../shared/dom.js';
+import { $, el, htmlElements } from '../../shared/dom.js';
 import { box, select, field, hint } from '../views/controls.js';
 import { saveRecord, directory, loadRecord, removeRecord } from '../library.js';
 import { invokeModel } from '../model-client.js';
@@ -93,7 +93,7 @@ export function createPlayer(host) {
     panel = new AbortController();
     $('sim-title').textContent = title;
     $('sim-error').hidden = true;
-    for (const b of dialog.querySelectorAll('[data-sim-view]'))
+    for (const b of htmlElements(dialog, '[data-sim-view]'))
       b.setAttribute('aria-pressed', String(b.dataset.simView === type));
     content.replaceChildren();
     content.scrollTop = 0;
@@ -496,7 +496,7 @@ export function createPlayer(host) {
   $('sim-profile').onclick = () => detail(liveView().turns.length);
   $('sim-close').onclick = close;
   dialog.addEventListener('cancel', () => panel?.abort());
-  for (const b of dialog.querySelectorAll('[data-sim-view]'))
+  for (const b of htmlElements(dialog, '[data-sim-view]'))
     b.onclick = () => (b.dataset.simView === 'setup' ? showSetup() : history().catch(showError));
   $('sim-records').onclick = () => history().catch(showError);
   $('sim-exit').onclick = () => {

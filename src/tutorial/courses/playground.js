@@ -9,6 +9,7 @@ const gallery = (id = 'open') =>
     () => visible('#play-dialog[open] #games-panel'),
     { opens: true }
   );
+/** @type {Array<[string,string,string,string,string,string,string,string,(board:import('../../canvas/board.js').Board)=>boolean]>} */
 const games = [
   [
     'relay',

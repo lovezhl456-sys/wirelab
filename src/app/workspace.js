@@ -12,7 +12,9 @@ function definition(doc) {
 }
 const load = type => (type === 'dialogue' ? import('../dialogue/controller.js') : import('./canvas.js'));
 const sheets = new Map(
-  [...document.querySelectorAll('link[rel=stylesheet]')].map(link => [link.getAttribute('href'), link])
+  [...document.querySelectorAll('link')]
+    .filter(link => link.rel === 'stylesheet')
+    .map(link => [link.getAttribute('href'), link])
 );
 
 // 当前页已缓存，最多还需要加载另一个实验室。快速退出再进时复用同一批标记和样式。
@@ -107,7 +109,7 @@ export async function startWorkspace(home, mount) {
     const { current, scroll, x, y, modals } = saved;
     saved = null;
     current.close();
-    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+    for (const dialog of document.querySelectorAll('dialog')) if (dialog.open) dialog.close();
     activate(working);
     show(home, original);
     // 移出文档会让原生弹窗脱离顶层，但仍保留 open。恢复预览、历史等深链接的焦点边界。

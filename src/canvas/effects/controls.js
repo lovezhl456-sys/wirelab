@@ -1,4 +1,4 @@
-import { $ } from '../../shared/dom.js';
+import { $, closestControl } from '../../shared/dom.js';
 import { snapshot, levelsOf } from '../../workflow/graph.js';
 import { size } from '../geometry.js';
 
@@ -138,11 +138,11 @@ export function setupPlay(board) {
       $('play-instruction').textContent = current[1];
       strip.style.setProperty('--game-tone', 'var(--' + current[2] + ')');
     }
-    for (const card of $('play-cards').children)
-      card.setAttribute('aria-pressed', card.dataset.game === board.playground.mode);
+    for (const card of $('play-cards').querySelectorAll('button'))
+      card.setAttribute('aria-pressed', String(card.dataset.game === board.playground.mode));
     sound.hidden = board.playground.mode !== 'notes';
     sound.textContent = board.playground.sound ? '声音开' : '声音关';
-    sound.setAttribute('aria-pressed', board.playground.sound);
+    sound.setAttribute('aria-pressed', String(board.playground.sound));
   };
   board.playground.onChange = sync;
   function enter(id) {
@@ -156,7 +156,18 @@ export function setupPlay(board) {
     board.canvas.focus({ preventScroll: true });
   }
   function gallery(workflow, open = false) {
-    $('studio-cards').hidden = !workflow;
+    const cards = $('studio-cards');
+    cards.hidden = !workflow;
+    if (workflow && !board.studio) {
+      cards.textContent = '正在加载工作流工具…';
+      board.prepareWorkflow().catch(() => {
+        if (board.session.signal.aborted) return;
+        const retry = document.createElement('button');
+        retry.textContent = '工具加载失败，点击重试';
+        retry.onclick = () => gallery(true);
+        cards.replaceChildren(retry);
+      });
+    }
     $('games-panel').hidden = workflow;
     for (const [id, selected] of [
       ['studio-tab', workflow],
@@ -173,11 +184,13 @@ export function setupPlay(board) {
   $('open-play').onclick = () => gallery(false, true);
   $('studio-tab').onclick = () => gallery(true);
   $('games-tab').onclick = () => gallery(false);
-  dialog.querySelector('[role=tablist]').onkeydown = e => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    e.preventDefault();
-    gallery(e.key === 'Home' || (e.key !== 'End' && e.target.id === 'games-tab'));
-  };
+  const tabs = dialog.querySelector('[role=tablist]');
+  if (tabs instanceof HTMLElement)
+    tabs.onkeydown = e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      gallery(e.key === 'Home' || (e.key !== 'End' && e.target === $('games-tab')));
+    };
   $('close-play').onclick = () => dialog.close();
   dialog.onclick = e => {
     const r = dialog.getBoundingClientRect();
@@ -188,7 +201,7 @@ export function setupPlay(board) {
       dialog.close();
       return;
     }
-    const card = e.target.closest('button[data-game],button[data-layout]');
+    const card = closestControl(e.target, 'button[data-game],button[data-layout]');
     if (!card || !dialog.contains(card)) return;
     dialog.close();
     board.studio?.close();
